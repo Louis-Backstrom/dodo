@@ -2,7 +2,7 @@
 #'
 #' @description
 #' Model 4 from Backstrom et al. 2026. Estimates a posterior probability that
-#' the species is extant at the test time, and a point estimate and one-sided
+#' the species is extant at the test time, and a point estimate and configurable
 #' \eqn{1 - \alpha} credible interval on the time of extinction.
 #'
 #' @param records sighting records in `udis` format (see
@@ -11,6 +11,13 @@
 #' `records` and as many columns as there are effort variables.
 #' @param alpha desired threshold level (defaults to \eqn{\alpha = 0.05}) of
 #' the \eqn{1 - \alpha} credible interval.
+#' @param ci.type method used to calculate the \eqn{1 - \alpha} credible
+#' interval for extinction time. One of `"one-sided"`, `"two-sided"`, or
+#' `"hpdi"`. `"one-sided"` returns the posterior minimum and the
+#' \eqn{1 - \alpha} quantile; `"two-sided"` returns equal-tailed quantiles at
+#' \eqn{\alpha / 2} and \eqn{1 - \alpha / 2}; and `"hpdi"` returns the
+#' highest posterior density interval calculated using
+#' [coda::HPDinterval()]. Defaults to `"one-sided"`.
 #' @param init.time start of the observation period.
 #' @param test.time time point to retrospectively calculate extinction
 #' probability at. Defaults to the end of the observation period, \eqn{T}. If
@@ -108,8 +115,8 @@
 #'
 #' @export
 
-BA26B4 <- function(records, effort, alpha = 0.05, init.time,
-                   test.time = init.time + nrow(records) - 1,
+BA26B4 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
+                   init.time, test.time = init.time + nrow(records) - 1,
                    scale.effort = TRUE, variable.selection = TRUE,
                    priors = list(
                      theta_max = c(1, 10), g = 0,
@@ -791,15 +798,17 @@ BA26B4 <- function(records, effort, alpha = 0.05, init.time,
   if (estimate == trun.time) {
     estimate <- NA_real_
   }
-  # Calculate credible interval bounds
-  cred.int.lower <- min(posterior$tau_E)
-  cred.int.upper <- as.numeric(stats::quantile(
-    posterior$tau_E, 1 - alpha,
-    type = 1
-  ))
 
-  if (cred.int.upper == trun.time) {
-    cred.int.upper <- NA_real_
+  # Calculate credible interval
+  cred.int <- calculate_credible_interval(
+    samples = samples,
+    parameter = "tau_E",
+    alpha = alpha,
+    ci.type = ci.type
+  )
+
+  if (cred.int[["upper"]] == trun.time) {
+    cred.int[["upper"]] <- NA_real_
   }
 
   # Run diagnostics
@@ -817,6 +826,7 @@ BA26B4 <- function(records, effort, alpha = 0.05, init.time,
     inclusion.prob.v = inclusion_prob_v,
     inclusion.prob.i = inclusion_prob_i,
     alpha = alpha,
+    ci.type = ci.type,
     init.time = init.time,
     last.time = last.time,
     test.time = test.time,
@@ -829,7 +839,7 @@ BA26B4 <- function(records, effort, alpha = 0.05, init.time,
     posterior.models = posterior_models,
     p.extant = p.extant,
     estimate = estimate,
-    cred.int = c(cred.int.lower, cred.int.upper),
+    cred.int = cred.int,
     diagnostics = diagnostics
   )
 

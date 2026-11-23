@@ -7,6 +7,7 @@
 KO21B1(
   records,
   alpha = 0.05,
+  ci.type = "one-sided",
   init.time,
   test.time = init.time + nrow(records) - 1,
   n.chains = 4,
@@ -21,6 +22,14 @@ KO21B1(
 
 \item{alpha}{desired threshold level (defaults to \eqn{\alpha = 0.05}) of
 the \eqn{1 - \alpha} credible interval.}
+
+\item{ci.type}{method used to calculate the \eqn{1 - \alpha} credible
+interval for extinction time. One of \code{"one-sided"}, \code{"two-sided"}, or
+\code{"hpdi"}. \code{"one-sided"} returns the posterior minimum and the
+\eqn{1 - \alpha} quantile; \code{"two-sided"} returns equal-tailed quantiles at
+\eqn{\alpha / 2} and \eqn{1 - \alpha / 2}; and \code{"hpdi"} returns the
+highest posterior density interval calculated using
+\code{\link[coda:HPDinterval]{coda::HPDinterval()}}. Defaults to \code{"one-sided"}.}
 
 \item{init.time}{start of the observation period.}
 
@@ -43,7 +52,7 @@ interval is a two-element numeric vector called \code{cred.int}.
 }
 \description{
 The model from Kodikara et al. 2021. Estimates a posterior probability that
-the species is extant at the test time, and a point estimate and one-sided
+the species is extant at the test time, and a point estimate and configurable
 \eqn{1 - \alpha} credible interval on the time of extinction.
 }
 \note{

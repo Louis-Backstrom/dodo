@@ -7,6 +7,7 @@
 LE14B2(
   records,
   alpha = 0.05,
+  ci.type = "one-sided",
   init.time,
   n.chains = 4,
   n.iter = 15000,
@@ -20,6 +21,14 @@ LE14B2(
 
 \item{alpha}{desired threshold level (defaults to \eqn{\alpha = 0.05}) of
 the \eqn{1 - \alpha} credible interval.}
+
+\item{ci.type}{method used to calculate the \eqn{1 - \alpha} credible
+interval for extinction time. One of \code{"one-sided"}, \code{"two-sided"}, or
+\code{"hpdi"}. \code{"one-sided"} returns the posterior minimum and the
+\eqn{1 - \alpha} quantile; \code{"two-sided"} returns equal-tailed quantiles at
+\eqn{\alpha / 2} and \eqn{1 - \alpha / 2}; and \code{"hpdi"} returns the
+highest posterior density interval calculated using
+\code{\link[coda:HPDinterval]{coda::HPDinterval()}}. Defaults to \code{"one-sided"}.}
 
 \item{init.time}{start of the observation period.}
 
@@ -40,7 +49,7 @@ interval is a two-element numeric vector called \code{cred.int}.
 \description{
 The model from Lee et al. 2014, incorporating uncertain sightings. Estimates
 a posterior probability that the species is extant at the end of the
-observation period, and a point estimate and one-tailed \eqn{1 - \alpha}
+observation period, and a point estimate and configurable \eqn{1 - \alpha}
 credible interval on the time of extinction, conditional on extinction
 occurring before the end of the observation period.
 }

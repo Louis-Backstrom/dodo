@@ -2,13 +2,20 @@
 #'
 #' @description
 #' Model 2 from Kodikara et al. 2020. Estimates a posterior probability that
-#' the species is extant at the test time, and a point estimate and one-sided
+#' the species is extant at the test time, and a point estimate and configurable
 #' \eqn{1 - \alpha} credible interval on the time of extinction.
 #'
 #' @param records sighting records in `ubin` format (see
 #' \code{\link{convert_dodo}} for details).
 #' @param alpha desired threshold level (defaults to \eqn{\alpha = 0.05}) of
 #' the \eqn{1 - \alpha} credible interval.
+#' @param ci.type method used to calculate the \eqn{1 - \alpha} credible
+#' interval for extinction time. One of `"one-sided"`, `"two-sided"`, or
+#' `"hpdi"`. `"one-sided"` returns the posterior minimum and the
+#' \eqn{1 - \alpha} quantile; `"two-sided"` returns equal-tailed quantiles at
+#' \eqn{\alpha / 2} and \eqn{1 - \alpha / 2}; and `"hpdi"` returns the
+#' highest posterior density interval calculated using
+#' [coda::HPDinterval()]. Defaults to `"one-sided"`.
 #' @param init.time start of the observation period.
 #' @param test.time time point to retrospectively calculate extinction
 #' probability at. Defaults to the end of the observation period.
@@ -53,7 +60,7 @@
 #'
 #' @export
 
-KO20B2 <- function(records, alpha = 0.05, init.time,
+KO20B2 <- function(records, alpha = 0.05, ci.type = "one-sided", init.time,
                    test.time = init.time + nrow(records) - 1,
                    record.check = "error", n.chains = 4, n.iter = 11e4,
                    n.burnin = 1e4, n.thin = 10) {
@@ -108,19 +115,24 @@ KO20B2 <- function(records, alpha = 0.05, init.time,
   # Calculate point estimate
   estimate <- stats::median(posterior$time)
 
-  # Calculate credible interval bounds
-  cred.int.lower <- as.numeric(stats::quantile(posterior$time, 0))
-  cred.int.upper <- as.numeric(stats::quantile(posterior$time, 1 - alpha))
+  # Calculate credible interval
+  cred.int <- calculate_credible_interval(
+    samples = posterior,
+    parameter = "time",
+    alpha = alpha,
+    ci.type = ci.type
+  )
 
   # Output
   output <- list(
     records = records,
     alpha = alpha,
+    ci.type = ci.type,
     init.time = init.time,
     test.time = test.time,
     p.extant = p.extant,
     estimate = estimate,
-    cred.int = c(cred.int.lower, cred.int.upper)
+    cred.int = cred.int
   )
 
   return(dodo_fit(output, model = "KO20B2"))

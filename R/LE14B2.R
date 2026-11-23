@@ -3,7 +3,7 @@
 #' @description
 #' The model from Lee et al. 2014, incorporating uncertain sightings. Estimates
 #' a posterior probability that the species is extant at the end of the
-#' observation period, and a point estimate and one-tailed \eqn{1 - \alpha}
+#' observation period, and a point estimate and configurable \eqn{1 - \alpha}
 #' credible interval on the time of extinction, conditional on extinction
 #' occurring before the end of the observation period.
 #'
@@ -11,6 +11,13 @@
 #' \code{\link{convert_dodo}} for details).
 #' @param alpha desired threshold level (defaults to \eqn{\alpha = 0.05}) of
 #' the \eqn{1 - \alpha} credible interval.
+#' @param ci.type method used to calculate the \eqn{1 - \alpha} credible
+#' interval for extinction time. One of `"one-sided"`, `"two-sided"`, or
+#' `"hpdi"`. `"one-sided"` returns the posterior minimum and the
+#' \eqn{1 - \alpha} quantile; `"two-sided"` returns equal-tailed quantiles at
+#' \eqn{\alpha / 2} and \eqn{1 - \alpha / 2}; and `"hpdi"` returns the
+#' highest posterior density interval calculated using
+#' [coda::HPDinterval()]. Defaults to `"one-sided"`.
 #' @param init.time start of the observation period.
 #' @param n.chains number of MCMC chains to run. Defaults to 4.
 #' @param n.iter number of iterations in each chain. Defaults to 15,000.
@@ -43,8 +50,8 @@
 #'
 #' @export
 
-LE14B2 <- function(records, alpha = 0.05, init.time, n.chains = 4,
-                   n.iter = 15000, n.burnin = 5000, n.thin = 10) {
+LE14B2 <- function(records, alpha = 0.05, ci.type = "one-sided", init.time,
+                   n.chains = 4, n.iter = 15000, n.burnin = 5000, n.thin = 10) {
   # Check if rjags is installed
   if (!requireNamespace("rjags", quietly = TRUE)) {
     stop("package 'rjags' is required but could not be found")
@@ -120,12 +127,20 @@ LE14B2 <- function(records, alpha = 0.05, init.time, n.chains = 4,
   p.extant <- mean(sims[, "Extant"])
   te <- sims[sims[, "Extant"] == 0, "te"]
   estimate <- mean(te) + init.time - 1
-  cred.int <- as.numeric(stats::quantile(te, c(0, 1 - alpha)) + init.time - 1)
+
+  # Calculate credible interval
+  cred.int <- calculate_credible_interval(
+    samples = samples,
+    parameter = "te",
+    alpha = alpha,
+    ci.type = ci.type
+  ) + init.time - 1
 
   # Output
   output <- list(
     records = records,
     alpha = alpha,
+    ci.type = ci.type,
     init.time = init.time,
     n.chains = n.chains,
     n.iter = n.iter,

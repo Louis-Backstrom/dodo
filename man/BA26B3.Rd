@@ -8,6 +8,7 @@ BA26B3(
   records,
   effort,
   alpha = 0.05,
+  ci.type = "one-sided",
   init.time,
   test.time = init.time + length(records) - 1,
   scale.effort = TRUE,
@@ -29,6 +30,14 @@ BA26B3(
 
 \item{alpha}{desired threshold level (defaults to \eqn{\alpha = 0.05}) of
 the \eqn{1 - \alpha} credible interval.}
+
+\item{ci.type}{method used to calculate the \eqn{1 - \alpha} credible
+interval for extinction time. One of \code{"one-sided"}, \code{"two-sided"}, or
+\code{"hpdi"}. \code{"one-sided"} returns the posterior minimum and the
+\eqn{1 - \alpha} quantile; \code{"two-sided"} returns equal-tailed quantiles at
+\eqn{\alpha / 2} and \eqn{1 - \alpha / 2}; and \code{"hpdi"} returns the
+highest posterior density interval calculated using
+\code{\link[coda:HPDinterval]{coda::HPDinterval()}}. Defaults to \code{"one-sided"}.}
 
 \item{init.time}{start of the observation period.}
 
@@ -92,7 +101,7 @@ estimate, and credible interval included as elements.
 }
 \description{
 Model 3 from Backstrom et al. 2026. Estimates a posterior probability that
-the species is extant at the test time, and a point estimate and one-sided
+the species is extant at the test time, and a point estimate and configurable
 \eqn{1 - \alpha} credible interval on the time of extinction.
 }
 \note{
