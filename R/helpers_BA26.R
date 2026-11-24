@@ -1,12 +1,12 @@
-.default_diagnostics <- c(
+default_diagnostics <- c(
   "gelman.diag", "effectiveSize", "geweke.diag"
 )
 
-.available_diagnostics <- c(
-  .default_diagnostics, "heidel.diag", "raftery.diag"
+available_diagnostics <- c(
+  default_diagnostics, "heidel.diag", "raftery.diag"
 )
 
-.check_diagnostic <- function(
+check_diagnostic <- function(
   result, test, gelman.threshold = 1.01, ess.threshold = 400,
   geweke.threshold = stats::qnorm(0.975), raftery.threshold = 5
 ) {
@@ -159,7 +159,7 @@
   )
 }
 
-.format_diagnostic_warning <- function(problematic, test, n.chains) {
+format_diagnostic_warning <- function(problematic, test, n.chains) {
   if (is.null(problematic) || length(problematic) == 0L) {
     return(NULL)
   }
@@ -215,8 +215,8 @@
   return(invisible(NULL))
 }
 
-.run_diagnostics <- function(
-  samples, do.diagnostics = .default_diagnostics, gelman.threshold = 1.01,
+run_diagnostics <- function(
+  samples, do.diagnostics = default_diagnostics, gelman.threshold = 1.01,
   ess.threshold = 400, geweke.threshold = stats::qnorm(0.975),
   raftery.threshold = 5
 ) {
@@ -226,7 +226,7 @@
   }
 
   if (identical(do.diagnostics, TRUE)) {
-    do.diagnostics <- .default_diagnostics
+    do.diagnostics <- default_diagnostics
   }
 
   if (!is.character(do.diagnostics)) {
@@ -239,13 +239,13 @@
 
   do.diagnostics <- unique(do.diagnostics)
 
-  unknown <- setdiff(do.diagnostics, .available_diagnostics)
+  unknown <- setdiff(do.diagnostics, available_diagnostics)
 
   if (length(unknown) > 0L) {
     stop(
       "Unsupported diagnostic", if (length(unknown) > 1L) "s" else "",
       ": ", paste(unknown, collapse = ", "), ". Supported diagnostics are: ",
-      paste(.available_diagnostics, collapse = ", "), ".",
+      paste(available_diagnostics, collapse = ", "), ".",
       call. = FALSE
     )
   }
@@ -288,7 +288,7 @@
     diagnostics[[test]] <- result
 
     problematic <- tryCatch(
-      .check_diagnostic(
+      check_diagnostic(
         result = result,
         test = test,
         gelman.threshold = gelman.threshold,
@@ -310,7 +310,7 @@
     )
 
     if (!is.null(problematic) && length(problematic) > 0L) {
-      .format_diagnostic_warning(
+      format_diagnostic_warning(
         problematic = problematic,
         test = test,
         n.chains = length(samples)

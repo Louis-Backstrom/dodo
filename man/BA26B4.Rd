@@ -19,7 +19,7 @@ BA26B4(
   n.iter = 110000,
   n.burnin = 10000,
   n.thin = 10,
-  do.diagnostics = .default_diagnostics
+  do.diagnostics = default_diagnostics
 )
 }
 \arguments{

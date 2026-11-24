@@ -124,7 +124,7 @@ BA26B4 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
                      inclusion_v = NULL, inclusion_i = NULL
                    ),
                    n.chains = 4, n.iter = 11e4, n.burnin = 1e4, n.thin = 10,
-                   do.diagnostics = .default_diagnostics) {
+                   do.diagnostics = default_diagnostics) {
   # Check if rjags is installed
   if (!requireNamespace("rjags", quietly = TRUE)) {
     stop("package 'rjags' is required but could not be found")
@@ -812,7 +812,7 @@ BA26B4 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
   }
 
   # Run diagnostics
-  diagnostics <- .run_diagnostics(
+  diagnostics <- run_diagnostics(
     samples = samples,
     do.diagnostics = do.diagnostics
   )
