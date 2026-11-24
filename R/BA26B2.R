@@ -155,7 +155,7 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
     stop("priors$g must be a single finite non-negative number")
   }
 
-  # Check that sighting-rate priors are in a valid format
+  # Check that sighting rate priors are in a valid format
   if (is.null(priors$lambda_v) || !is.numeric(priors$lambda_v) ||
     length(priors$lambda_v) != 2L || anyNA(priors$lambda_v) ||
     any(!is.finite(priors$lambda_v)) ||

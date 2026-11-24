@@ -1,7 +1,7 @@
 Type: Package
 Package: dodo
 Title: Extinction Models in R
-Version: 2.8.6
+Version: 2.9.0
 Authors@R: 
     person("Louis", "Backstrom", , "ljb38@st-andrews.ac.uk", role = c("aut", "cre"))
 Description: A selection of published extinction models.
@@ -9,6 +9,8 @@ License: GPL-3
 URL: https://louis-backstrom.github.io/dodo/
 Depends: 
     R (>= 4.4)
+Suggests:
+    future
 Imports:
     coda,
     matrixStats,

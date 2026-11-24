@@ -592,3 +592,20 @@
 #'
 #' @seealso [laughing_owl]
 "laughing_owl_effort"
+
+#' @title Prigogine's Greenbul sightings
+#'
+#' @description
+#' Prigogine's Greenbul (*Chlorocichla prigoginei*) sighting record from
+#' BirdLife International, processed into various `dodo` formats. The temporal
+#' range (`init.time` to `test.time`) of these data is 1861 to 2025. Formats:
+#' `ccon`, `cbin`, `cdis`, `ucon`, `ubin`, `udis`, `umcb`, `iucn`.
+#'
+#' @format a `list` with 12 elements.
+#'
+#' @references
+#' **Key Reference**
+#'
+#' BirdLife International (2025). Species factsheet: Prigogine's Greenbul
+#' *Chlorocichla prigoginei*.
+"greenbul"

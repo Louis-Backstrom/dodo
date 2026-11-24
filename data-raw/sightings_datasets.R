@@ -458,3 +458,14 @@ laughing_owl <- convert_dodo(
 )
 
 usethis::use_data(laughing_owl, overwrite = TRUE)
+
+greenbul_raw <- read.csv(file.path("data-raw/Chlorocichla prigoginei.csv"))
+greenbul_raw <- as.data.frame(greenbul_raw)
+
+greenbul <- convert_dodo(
+  x = greenbul_raw, init.time = 1861, test.time = 2025, threshold = 0.9,
+  unique = FALSE, aggregate = "max", time = "year", certainty = "p_ci",
+  certainty_lower = "p_ci_min", certainty_upper = "p_ci_max"
+)
+
+usethis::use_data(greenbul, overwrite = TRUE)
