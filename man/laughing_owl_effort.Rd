@@ -18,7 +18,7 @@ recorded in the species' range in each year, following McCarthy et al.
 year; and (3) by the number of Morepork (\emph{Ninox novaeseelandiae}) records in
 the species' range in each year. Data come from GBIF (all records with
 coordinates), and range is defined as all of New Zealand. The temporal range
-(\code{init.time} to \code{test.time}) of these data is 1844 to 2018
+(\code{init.time} to \code{test.time}) of these data is 1844 to 2018.
 }
 \references{
 \strong{Key Reference}

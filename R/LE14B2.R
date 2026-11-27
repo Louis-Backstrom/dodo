@@ -132,6 +132,7 @@ LE14B2 <- function(records, alpha = 0.05, ci.type = "one-sided", init.time,
   cred.int <- calculate_credible_interval(
     samples = samples,
     parameter = "te",
+    t_m = max(which(records$certain == 1)),
     alpha = alpha,
     ci.type = ci.type
   ) + init.time - 1

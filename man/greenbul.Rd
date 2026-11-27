@@ -22,4 +22,7 @@ range (\code{init.time} to \code{test.time}) of these data is 1861 to 2025. Form
 BirdLife International (2025). Species factsheet: Prigogine's Greenbul
 \emph{Chlorocichla prigoginei}.
 }
+\seealso{
+\link{greenbul_effort}
+}
 \keyword{datasets}

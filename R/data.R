@@ -572,7 +572,7 @@
 #' year; and (3) by the number of Morepork (*Ninox novaeseelandiae*) records in
 #' the species' range in each year. Data come from GBIF (all records with
 #' coordinates), and range is defined as all of New Zealand. The temporal range
-#' (`init.time` to `test.time`) of these data is 1844 to 2018
+#' (`init.time` to `test.time`) of these data is 1844 to 2018.
 #'
 #' @format a `data.frame` with 3 columns and 175 rows.
 #'
@@ -608,4 +608,40 @@
 #'
 #' BirdLife International (2025). Species factsheet: Prigogine's Greenbul
 #' *Chlorocichla prigoginei*.
+#'
+#' @seealso [greenbul_effort]
 "greenbul"
+
+#' @title Prigogine's Greenbul effort
+#'
+#' @description
+#' Sampling effort proxy data for Prigogine's Greenbul
+#' (*Chlorocichla prigoginei*). Effort is approximated via four smoothed
+#' variables: (1) by the number of bird species recorded via any means in the
+#' species' range in each year, following McCarthy et al. (1998); (2) by the
+#' number of bird species recorded via specimens in the species' range in each
+#' year; (3) by the number of bird species recorded via non-specimen records in
+#' the species' range in each year; and (4) by the number of Bulbul (family
+#' Pycnonotidae) species recorded via any means in the species' range in each
+#' year. Data come from a GBIF download (all records with coordinates). The
+#' temporal range (`init.time` to `test.time`) of these data is 1861 to 2025.
+#'
+#' @format a `data.frame` with 4 columns and 165 rows.
+#'
+#' @references
+#' **Key Reference**
+#'
+#' BirdLife International (2025). Species factsheet: Prigogine's Greenbul
+#' *Chlorocichla prigoginei*.
+#'
+#' GBIF.org (2026). GBIF Occurrence Download 19 October 2026.
+#' \doi{10.15468/dl.kfmuuw}
+#'
+#' **Other References**
+#'
+#' McCarthy, M. A. (1998). Identifying declining and threatened species with
+#' museum data. Biological Conservation, 83(1), 9-17.
+#' \doi{10.1016/S0006-3207(97)00048-7}
+#'
+#' @seealso [greenbul]
+"greenbul_effort"

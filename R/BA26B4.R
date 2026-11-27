@@ -801,10 +801,8 @@ BA26B4 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
 
   # Calculate credible interval
   cred.int <- calculate_credible_interval(
-    samples = samples,
-    parameter = "tau_E",
-    alpha = alpha,
-    ci.type = ci.type
+    samples = samples, parameter = "tau_E", t_m = init.time + t_m - 1,
+    alpha = alpha, ci.type = ci.type
   )
 
   if (cred.int[["upper"]] == trun.time) {

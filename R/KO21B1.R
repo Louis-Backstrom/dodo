@@ -179,6 +179,7 @@ KO21B1 <- function(records, alpha = 0.05, ci.type = "one-sided", init.time,
   cred.int <- calculate_credible_interval(
     samples = posterior,
     parameter = "time",
+    t_m = init.time + t_n,
     alpha = alpha,
     ci.type = ci.type
   )

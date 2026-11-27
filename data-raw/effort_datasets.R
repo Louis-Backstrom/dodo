@@ -85,3 +85,9 @@ rownames(laughing_owl_effort) <- laughing_owl_effort$year
 laughing_owl_effort$year <- NULL
 
 usethis::use_data(laughing_owl_effort, overwrite = TRUE)
+
+greenbul_effort <- readRDS("data-raw/Chlorocichla prigoginei.rds")
+greenbul_effort <- greenbul_effort[rownames(greenbul_effort) <= 2025, ]
+colnames(greenbul_effort) <- c("all", "specimens", "observations", "bulbuls")
+
+usethis::use_data(greenbul_effort, overwrite = TRUE)
