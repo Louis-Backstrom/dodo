@@ -13,7 +13,7 @@ BA26B3(
   test.time = init.time + length(records) - 1,
   scale.effort = TRUE,
   variable.selection = TRUE,
-  priors = list(theta_max = c(1, 10), g = 0, rate = 10, inclusion = NULL),
+  priors = list(theta_max = c(1, 10), g = 10, rate = 10, inclusion = NULL),
   n.chains = 4,
   n.iter = 110000,
   n.burnin = 10000,
@@ -64,10 +64,10 @@ automatically disabled.}
 either \code{NULL} or a \code{numeric} vector, and \code{g} is a single \code{numeric}.
 The two elements of \code{theta_max} are the shape parameters for the Beta
 hyperprior on \eqn{\theta_{max}} and default to (1, 10). \code{g} is the delay
-parameter for the lagged extinction hazard and defaults to 0, which recovers
-the constant-hazard geometric prior for extinction time. \code{rate} should have
-length one or the same length as the number of effort covariates, i.e.
-\code{ncol(effort)}, and specifies the rate of the exponential prior on each
+parameter for the lagged extinction hazard and defaults to 10; a value of 0
+recovers the constant-hazard geometric prior for extinction time. \code{rate}
+should have length one or the same length as the number of effort covariates,
+i.e. \code{ncol(effort)}, and specifies the rate of the exponential prior on each
 non-negative effort coefficient. A scalar value is applied to every
 coefficient. It defaults to 10, corresponding to a prior mean and standard
 deviation of 0.1. \code{inclusion} specifies the prior probability that each

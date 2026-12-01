@@ -39,10 +39,10 @@
 #' either `NULL` or a `numeric` vector, and `g` is a single `numeric`.
 #' The two elements of `theta_max` are the shape parameters for the Beta
 #' hyperprior on \eqn{\theta_{max}} and default to (1, 10). `g` is the delay
-#' parameter for the lagged extinction hazard and defaults to 0, which recovers
-#' the constant-hazard geometric prior for extinction time. `rate` should have
-#' length one or the same length as the number of effort covariates, i.e.
-#' `ncol(effort)`, and specifies the rate of the exponential prior on each
+#' parameter for the lagged extinction hazard and defaults to 10; a value of 0
+#' recovers the constant-hazard geometric prior for extinction time. `rate`
+#' should have length one or the same length as the number of effort covariates,
+#' i.e. `ncol(effort)`, and specifies the rate of the exponential prior on each
 #' non-negative effort coefficient. A scalar value is applied to every
 #' coefficient. It defaults to 10, corresponding to a prior mean and standard
 #' deviation of 0.1. `inclusion` specifies the prior probability that each
@@ -120,7 +120,7 @@ BA26B3 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
                    init.time, test.time = init.time + length(records) - 1,
                    scale.effort = TRUE, variable.selection = TRUE,
                    priors = list(
-                     theta_max = c(1, 10), g = 0, rate = 10, inclusion = NULL
+                     theta_max = c(1, 10), g = 10, rate = 10, inclusion = NULL
                    ),
                    n.chains = 4, n.iter = 11e4, n.burnin = 1e4, n.thin = 10,
                    do.diagnostics = default_diagnostics) {

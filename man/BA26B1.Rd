@@ -10,7 +10,7 @@ BA26B1(
   ci.type = "one-sided",
   init.time,
   test.time = init.time + length(records) - 1,
-  priors = list(theta_max = c(1, 10), g = 0, lambda = c(1, 1)),
+  priors = list(theta_max = c(1, 10), g = 10, lambda = c(1, 1)),
   n.chains = 4,
   n.iter = 110000,
   n.burnin = 10000,
@@ -44,10 +44,10 @@ probability between \eqn{T} and \code{test.time} is entirely prior-driven.}
 Both \code{theta_max} and \code{lambda} are \code{numeric} vectors of length two, \code{g} is a
 single \code{numeric}. The two elements in \code{theta_max} are the shape parameters
 for the Beta hyperprior on \eqn{\theta_{max}}. They default to (1, 10). \code{g}
-is the delay parameter for the lagged extinction hazard. It defaults to 0,
-which recovers the constant-hazard geometric prior for extinction time. The
-two elements in \code{lambda} are the shape and rate parameters for the Gamma
-prior on \eqn{\lambda}. They default to (1, 1).}
+is the delay parameter for the lagged extinction hazard. It defaults to 10;
+a value of 0 recovers the constant-hazard geometric prior for extinction
+time. The two elements in \code{lambda} are the shape and rate parameters for the
+Gamma prior on \eqn{\lambda}. They default to (1, 1).}
 
 \item{n.chains}{number of MCMC chains to run. Defaults to 4.}
 

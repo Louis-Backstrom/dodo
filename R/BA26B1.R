@@ -25,10 +25,10 @@
 #' Both `theta_max` and `lambda` are `numeric` vectors of length two, `g` is a
 #' single `numeric`. The two elements in `theta_max` are the shape parameters
 #' for the Beta hyperprior on \eqn{\theta_{max}}. They default to (1, 10). `g`
-#' is the delay parameter for the lagged extinction hazard. It defaults to 0,
-#' which recovers the constant-hazard geometric prior for extinction time. The
-#' two elements in `lambda` are the shape and rate parameters for the Gamma
-#' prior on \eqn{\lambda}. They default to (1, 1).
+#' is the delay parameter for the lagged extinction hazard. It defaults to 10;
+#' a value of 0 recovers the constant-hazard geometric prior for extinction
+#' time. The two elements in `lambda` are the shape and rate parameters for the
+#' Gamma prior on \eqn{\lambda}. They default to (1, 1).
 #' @param n.chains number of MCMC chains to run. Defaults to 4.
 #' @param n.iter number of iterations in each chain. Defaults to 110,000.
 #' @param n.burnin number of iterations to discard as burn-in. Defaults to
@@ -82,7 +82,7 @@
 
 BA26B1 <- function(records, alpha = 0.05, ci.type = "one-sided",
                    init.time, test.time = init.time + length(records) - 1,
-                   priors = list(theta_max = c(1, 10), g = 0, lambda = c(1, 1)),
+                   priors = list(theta_max = c(1, 10), g = 10, lambda = c(1, 1)),
                    n.chains = 4, n.iter = 11e4, n.burnin = 1e4, n.thin = 10,
                    do.diagnostics = default_diagnostics) {
   # Check if rjags is installed

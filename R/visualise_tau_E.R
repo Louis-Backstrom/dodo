@@ -140,7 +140,7 @@ visualise_tau_E <- function(fit, prior.col = "red", posterior.col = "blue",
 
   graphics::plot(
     x = range(c(years - offset, years + offset)), y = c(0, ymax), type = "n",
-    xlab = xlab, ylab = ylab, ...
+    xlab = xlab, ylab = ylab, main = "Distributions of Extinction Time", ...
   )
   graphics::segments(
     x0 = years - offset, y0 = 0, x1 = years - offset, y1 = prior,

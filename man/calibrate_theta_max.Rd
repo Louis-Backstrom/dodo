@@ -169,6 +169,7 @@ set.seed(1234)
 
 calibration <- calibrate_theta_max(
   records = greenbul$cdis,
+  alpha = 0.05,
   theta_max = list(a = 1, b = seq(1, 25, by = 3)),
   extinction.time = 100,
   n.simulations = 1000,
@@ -176,8 +177,7 @@ calibration <- calibrate_theta_max(
   n.chains = 1,
   n.iter = 1100,
   n.burnin = 100,
-  n.thin = 10,
-  alpha = 0.05
+  n.thin = 10
 )
 
 calibration

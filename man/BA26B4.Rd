@@ -13,7 +13,7 @@ BA26B4(
   test.time = init.time + nrow(records) - 1,
   scale.effort = TRUE,
   variable.selection = TRUE,
-  priors = list(theta_max = c(1, 10), g = 0, rate_v = 10, rate_i = 10, inclusion_v =
+  priors = list(theta_max = c(1, 10), g = 10, rate_v = 10, rate_i = 10, inclusion_v =
     NULL, inclusion_i = NULL),
   n.chains = 4,
   n.iter = 110000,
@@ -66,7 +66,7 @@ automatically disabled.}
 \code{NULL} or \code{numeric} vectors; and \code{g} is a single \code{numeric}. The two elements
 of \code{theta_max} are the shape parameters for the Beta hyperprior on
 \eqn{\theta_{max}} and default to (1, 10). \code{g} is the delay parameter for
-the lagged extinction hazard and defaults to 0, which recovers the
+the lagged extinction hazard and defaults to 10; a value of 0 recovers the
 constant-hazard geometric prior. \code{rate_v} and \code{rate_i} specify the rates of
 the exponential priors on the non-negative valid- and invalid-sighting
 effort coefficients, respectively. Each must have length one or
