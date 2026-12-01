@@ -29,7 +29,7 @@
 #' hazard. It defaults to 10; a value of 0 recovers the constant-hazard
 #' geometric prior for extinction time. The two elements in `lambda_v` and
 #' `lambda_i` are the shape and rate parameters for the Gamma priors on
-#' \eqn{\lambda_v} and \eqn{\lambda_i}. They both default to (1, 1).
+#' \eqn{\lambda_v} and \eqn{\lambda_i}. They both default to (1, 5).
 #' @param n.chains number of MCMC chains to run. Defaults to 4.
 #' @param n.iter number of iterations in each chain. Defaults to 110,000.
 #' @param n.burnin number of iterations to discard as burn-in. Defaults to
@@ -84,7 +84,7 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
                    init.time, test.time = init.time + nrow(records) - 1,
                    priors = list(
                      theta_max = c(1, 10), g = 10,
-                     lambda_v = c(1, 1), lambda_i = c(1, 1)
+                     lambda_v = c(1, 5), lambda_i = c(1, 5)
                    ),
                    n.chains = 4, n.iter = 11e4, n.burnin = 1e4, n.thin = 10,
                    do.diagnostics = default_diagnostics) {

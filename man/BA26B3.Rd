@@ -13,7 +13,7 @@ BA26B3(
   test.time = init.time + length(records) - 1,
   scale.effort = TRUE,
   variable.selection = TRUE,
-  priors = list(theta_max = c(1, 10), g = 10, rate = 10, inclusion = NULL),
+  priors = list(theta_max = c(1, 10), g = 10, rate = 5, inclusion = NULL),
   n.chains = 4,
   n.iter = 110000,
   n.burnin = 10000,
@@ -69,8 +69,8 @@ recovers the constant-hazard geometric prior for extinction time. \code{rate}
 should have length one or the same length as the number of effort covariates,
 i.e. \code{ncol(effort)}, and specifies the rate of the exponential prior on each
 non-negative effort coefficient. A scalar value is applied to every
-coefficient. It defaults to 10, corresponding to a prior mean and standard
-deviation of 0.1. \code{inclusion} specifies the prior probability that each
+coefficient. It defaults to 5, corresponding to a prior mean and standard
+deviation of 0.2. \code{inclusion} specifies the prior probability that each
 effort covariate is included and should have length one or \code{ncol(effort)}. If
 variable.selection = TRUE and inclusion is NULL, each inclusion probability
 defaults to 1 / ncol(effort), corresponding to a prior expected model size of

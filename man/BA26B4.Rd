@@ -13,8 +13,8 @@ BA26B4(
   test.time = init.time + nrow(records) - 1,
   scale.effort = TRUE,
   variable.selection = TRUE,
-  priors = list(theta_max = c(1, 10), g = 10, rate_v = 10, rate_i = 10, inclusion_v =
-    NULL, inclusion_i = NULL),
+  priors = list(theta_max = c(1, 10), g = 10, rate_v = 5, rate_i = 5, inclusion_v = NULL,
+    inclusion_i = NULL),
   n.chains = 4,
   n.iter = 110000,
   n.burnin = 10000,
@@ -70,8 +70,8 @@ the lagged extinction hazard and defaults to 10; a value of 0 recovers the
 constant-hazard geometric prior. \code{rate_v} and \code{rate_i} specify the rates of
 the exponential priors on the non-negative valid- and invalid-sighting
 effort coefficients, respectively. Each must have length one or
-\code{ncol(effort)} and defaults to 10, corresponding to a prior mean and
-standard deviation of 0.1. \code{inclusion_v} and \code{inclusion_i} specify the prior
+\code{ncol(effort)} and defaults to 5, corresponding to a prior mean and
+standard deviation of 0.2. \code{inclusion_v} and \code{inclusion_i} specify the prior
 probabilities that each effort covariate is included in the valid- and
 invalid-sighting submodels. If variable.selection = TRUE and inclusion_v or
 inclusion_i is NULL, each inclusion probability defaults to 1 / ncol(effort).
