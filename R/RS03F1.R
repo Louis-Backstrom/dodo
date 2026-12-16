@@ -67,6 +67,10 @@ RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
   sights <- sort(records, decreasing = TRUE)[1:k]
   v <- (1 / (k - 1)) *
     sum(log((sights[1] - sights[k]) / (sights[1] - sights[2:(k - 1)])))
+  if (!is.finite(v) || v <= 0) {
+    stop("invalid shape parameter: check for tied record times")
+  }
+
   e <- matrix(rep(1, k), ncol = 1)
   if (conf.int == "two-sided") {
     SL <- (-log(1 - alpha / 2) / length(sights))^-v
@@ -91,12 +95,9 @@ RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
   p.value <- exp(-k * ((test.time - sights[1]) / (test.time - sights[k]))^
     (1 / v))
 
-  if (conf.int.lower >= conf.int.upper) {
-    if (conf.int.lower == conf.int.upper & is.na(estimate)) {
-      estimate <- conf.int.lower
-      warning("point estimate was NA and CI width is 0: replacing with CI")
-    }
-    warning("confidence interval estimation produced an invalid interval")
+  if (!is.finite(conf.int.lower) || !is.finite(conf.int.upper) ||
+    conf.int.lower >= conf.int.upper) {
+    warning("confidence interval estimation failed")
   }
 
   # Output
