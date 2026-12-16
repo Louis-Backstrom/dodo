@@ -33,7 +33,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::.
+          extra-packages: any::pkgdown, local::., extra-packages: url::https://cran.r-project.org/src/contrib/Archive/rjags/rjags_4-18.tar.gz
           needs: website
 
       - name: Build site
