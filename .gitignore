@@ -56,3 +56,4 @@ data-raw/*.xlsx
 
 # pkgdown
 docs
+.posit/assistant

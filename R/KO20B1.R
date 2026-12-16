@@ -116,8 +116,6 @@ posterior_cer_mcmc <- function(y_c, n.chains = 4,
     stop("package 'rjags' is required but could not be found")
   }
 
-  set.seed(1234)
-
   Tt <- length(y_c)
   n <- sum(y_c)
   t_n <- 0

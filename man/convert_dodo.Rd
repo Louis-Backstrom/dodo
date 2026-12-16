@@ -30,14 +30,17 @@ for an example.}
 \item{threshold}{cutoff certainty value for which sightings to consider
 certain (for binary certain/uncertain models). Defaults to \code{0.9}.}
 
-\item{unique}{whether to deduplicate the dataset (to mitigate nonidependence
-issues). Defaults to \code{TRUE}, in which case the dataset is grouped by every
-column except \code{time}, with the most recent row kept for each group.}
+\item{unique}{how to deduplicate the dataset (to mitigate nonidependence
+issues). If \code{FALSE}, no records are deduplicated. If \code{TRUE}, records are
+deduplicated using all columns except \code{time} and the three certainty columns,
+with the most recent record retained within each group. Alternatively, a
+character vector giving the columns to use for deduplication can be supplied.
+Defaults to \code{TRUE}.}
 
 \item{aggregate}{what function to use when aggregating records into \code{iucn}
 format. Default is \code{"pci_prod"}, which returns \eqn{1 - \prod(1 - x)} where
 \eqn{x} is the vector of certainty values for each time step. Other sensible
-functions include \verb{"min}, \code{"mean"}, or \code{"max"}.}
+functions include \code{"min"}, \code{"mean"}, or \code{"max"}.}
 
 \item{time}{name of the column with time values.}
 
