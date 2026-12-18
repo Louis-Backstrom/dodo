@@ -54,7 +54,14 @@ LE14B2 <- function(records, alpha = 0.05, init.time, n.chains = 4,
   }
 
   # Convert records into model format
-  data <- list(y = records$certain, z = records$uncertain, T = nrow(records))
+  data <- list(
+    y_cum = c(0, cumsum(records$certain)),
+    z_cum = c(0, cumsum(records$uncertain)),
+    y_total = sum(records$certain),
+    z_total = sum(records$uncertain),
+    T = nrow(records),
+    zeros = 0
+  )
 
   # JAGS model
   model <- "
@@ -66,15 +73,24 @@ LE14B2 <- function(records, alpha = 0.05, init.time, n.chains = 4,
     f[2] ~ dunif(0, 100)
     Extant ~ dbern(0.5)
 
-    for (i in 1:T) {
-      mm1[i] <- Extant * m[1] + (1 - Extant) * step(te - i) * m[1] + f[1]
-      p1[i]  <- max(1.0E-6, min(1 - 1.0E-6, 1 - exp(-mm1[i])))
-      y[i] ~ dbern(p1[i])
+    p1_extant <- max(1.0E-6, min(1 - 1.0E-6, 1 - exp(-m[1])))
+    p1_extinct <- 1.0E-6
+    p2_extant <- max(1.0E-6, min(1 - 1.0E-6, 1 - exp(-m[2] - f[2])))
+    p2_extinct <- max(1.0E-6, min(1 - 1.0E-6, 1 - exp(-f[2])))
 
-      mm2[i] <- Extant * m[2] + (1 - Extant) * step(te - i) * m[2] + f[2]
-      p2[i]  <- max(1.0E-6, min(1 - 1.0E-6, 1 - exp(-mm2[i])))
-      z[i] ~ dbern(p2[i])
-    }
+    k <- Extant * T + (1 - Extant) * trunc(te)
+
+    y_extant <- y_cum[k + 1]
+    z_extant <- z_cum[k + 1]
+    y_extinct <- y_total - y_extant
+    z_extinct <- z_total - z_extant
+
+    loglik <- y_extant * log(p1_extant) + (k - y_extant) * log(1 - p1_extant) +
+      y_extinct * log(p1_extinct) + (T - k - y_extinct) * log(1 - p1_extinct) +
+      z_extant * log(p2_extant) + (k - z_extant) * log(1 - p2_extant) +
+      z_extinct * log(p2_extinct) + (T - k - z_extinct) * log(1 - p2_extinct)
+
+    zeros ~ dpois(-loglik)
   }
   "
 

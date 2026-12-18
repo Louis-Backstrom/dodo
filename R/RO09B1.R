@@ -56,7 +56,8 @@ RO09B1 <- function(records, pi = 0.5, n.chains = 4, n.iter = 11e4,
   # Set up JAGS model
   data <- list(
     records = records,
-    N = length(records)
+    N = length(records),
+    log_time = log(seq_along(records))
   )
 
   model_string <- "
@@ -66,7 +67,7 @@ RO09B1 <- function(records, pi = 0.5, n.chains = 4, n.iter = 11e4,
       prec ~ dgamma(0.001, 0.001)
 
       for (i in 1:N) {
-        meanlam[i] <- m * pow(i, -a)
+        meanlam[i] <- m * exp(-a * log_time[i])
         records[i] ~ dnorm(meanlam[i], prec)
       }
     }
