@@ -59,21 +59,16 @@ BR19F3 <- function(records, alpha = 0.05, init.time = min(records$time),
   }
 
   # Sample using sighting certainty as inclusion probability
-  samples <- replicate(
-    n = n.iter,
-    expr = records[
-      runif(nrow(records)) <= records$certainty,
-      "time"
-    ],
-    simplify = FALSE
-  )
+  times <- records$time
+  certainty <- records$certainty
+  n <- length(times)
 
-  # Run RS03F1 on samples
-  estimates <- sapply(samples, function(x) {
+  estimates <- replicate(n.iter, {
+    x <- times[runif(n) <= certainty]
+
     RS03F1(
-      records = x, alpha = alpha,
-      test.time = test.time
-    )$estimate
+      records = x, alpha = alpha, test.time = test.time, estimate.only = TRUE
+    )
   })
 
   output <- list(

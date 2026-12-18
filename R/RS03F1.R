@@ -16,6 +16,8 @@
 #' the whole sighting record, if there are fewer than 10 records).
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
+#' @param ... Additional internal arguments used by other model functions. Not
+#' intended for direct use.
 #'
 #' @returns a `list` object with the original parameters and the p-value, point
 #' estimate, and confidence interval included as elements. The confidence
@@ -56,7 +58,10 @@
 
 RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
                    k = ifelse(length(records) >= 10, 10, length(records)),
-                   test.time = as.numeric(format(Sys.Date(), "%Y"))) {
+                   test.time = as.numeric(format(Sys.Date(), "%Y")), ...) {
+  # Allow for estimate only output (for faster BR19F3 evaluation)
+  estimate.only <- isTRUE(list(...)$estimate.only)
+
   # Sort records
   records <- sort(records)
 
@@ -70,8 +75,17 @@ RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
   if (!is.finite(v) || v <= 0) {
     stop("invalid shape parameter: check for tied record times")
   }
+  lambda <- outer(1:k, 1:k, myfun, v = v)
+  lambda <- ifelse(lower.tri(lambda), lambda, t(lambda))
+  z <- solve(lambda, rep(1, k))
+  a <- z / sum(z)
 
-  e <- matrix(rep(1, k), ncol = 1)
+  # Calculate model estimates
+  estimate <- sum(t(a) %*% sights)
+  if (estimate.only) {
+    return(as.numeric(estimate))
+  }
+
   if (conf.int == "two-sided") {
     SL <- (-log(1 - alpha / 2) / length(sights))^-v
     SU <- (-log(alpha / 2) / length(sights))^-v
@@ -84,21 +98,15 @@ RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
       "two-sided"
     )
   }
-  lambda <- outer(1:k, 1:k, myfun, v = v)
-  lambda <- ifelse(lower.tri(lambda), lambda, t(lambda))
-  a <- as.vector(solve(t(e) %*% solve(lambda) %*% e)) * solve(lambda) %*% e
-
-  # Calculate model estimates
   conf.int.lower <- max(sights) + ((max(sights) - min(sights)) / (SL - 1))
   conf.int.upper <- max(sights) + ((max(sights) - min(sights)) / (SU - 1))
-  estimate <- sum(t(a) %*% sights)
-  p.value <- exp(-k * ((test.time - sights[1]) / (test.time - sights[k]))^
-    (1 / v))
-
   if (!is.finite(conf.int.lower) || !is.finite(conf.int.upper) ||
     conf.int.lower >= conf.int.upper) {
     warning("confidence interval estimation failed")
   }
+
+  p.value <- exp(-k * ((test.time - sights[1]) / (test.time - sights[k]))^
+    (1 / v))
 
   # Output
   output <- list(

@@ -9,7 +9,8 @@ RS03F1(
   alpha = 0.05,
   conf.int = "two-sided",
   k = ifelse(length(records) >= 10, 10, length(records)),
-  test.time = as.numeric(format(Sys.Date(), "\%Y"))
+  test.time = as.numeric(format(Sys.Date(), "\%Y")),
+  ...
 )
 }
 \arguments{
@@ -27,6 +28,9 @@ the whole sighting record, if there are fewer than 10 records).}
 
 \item{test.time}{end of the observation period, typically the present day
 (defaults to the current year).}
+
+\item{...}{Additional internal arguments used by other model functions. Not
+intended for direct use.}
 }
 \value{
 a \code{list} object with the original parameters and the p-value, point
