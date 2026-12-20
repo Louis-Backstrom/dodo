@@ -13,7 +13,7 @@ point estimate on the time of extinction."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dodo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.16.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.16.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,7 @@ point estimate on the time of extinction.</p>
 <span>  conf.int <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
 <span>  k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">10</span>, <span class="fl">10</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  test.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html" class="external-link">Sys.Date</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  record.check <span class="op">=</span> <span class="st">"error"</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -83,6 +84,12 @@ the whole sighting record, if there are fewer than 10 records).</p></dd>
 <dt id="arg-test-time">test.time<a class="anchor" aria-label="anchor" href="#arg-test-time"></a></dt>
 <dd><p>end of the observation period, typically the present day
 (defaults to the current year).</p></dd>
+
+
+<dt id="arg-record-check">record.check<a class="anchor" aria-label="anchor" href="#arg-record-check"></a></dt>
+<dd><p>what to do with duplicated final sighting times (a
+violation of an assumption of the model). Two options: <code>error</code> (default,
+throws an error) and <code>remove</code> (duplicates are removed from the data).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
