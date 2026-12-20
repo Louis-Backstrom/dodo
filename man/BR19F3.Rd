@@ -7,7 +7,6 @@
 BR19F3(
   records,
   alpha = 0.05,
-  init.time = min(records$time),
   test.time = as.numeric(format(Sys.Date(), "\%Y")),
   record.check = "error",
   n.iter = 10000
@@ -19,9 +18,6 @@ BR19F3(
 
 \item{alpha}{desired significance level (defaults to \eqn{\alpha = 0.05}) of
 the \eqn{1 - \alpha} confidence interval.}
-
-\item{init.time}{start of the observation period. Defaults to the time of
-the first sighting, in which case this sighting is removed from the record.}
 
 \item{test.time}{end of the observation period, typically the present day
 (defaults to the current year).}
