@@ -14,6 +14,10 @@
 #' the first sighting, in which case this sighting is removed from the record.
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
+#' @param record.check what to do with duplicated final sighting times (a
+#' violation of an assumption of the underlying Roberts & Solow model). Two
+#' options: `error` (default, throws an error) and `remove` (duplicates are
+#' removed from the data).
 #' @param n.iter number of iterations to run (defaults to 10,000).
 #'
 #' @returns a `list` object with the original parameters and the probability,
@@ -49,7 +53,7 @@
 
 BR19F3 <- function(records, alpha = 0.05, init.time = min(records$time),
                    test.time = as.numeric(format(Sys.Date(), "%Y")),
-                   n.iter = 1e4) {
+                   record.check = "error", n.iter = 1e4) {
   # Sort records
   records <- sort_by(records, ~time)
 
@@ -67,7 +71,8 @@ BR19F3 <- function(records, alpha = 0.05, init.time = min(records$time),
     x <- times[runif(n) <= certainty]
 
     RS03F1(
-      records = x, alpha = alpha, test.time = test.time, estimate.only = TRUE
+      records = x, alpha = alpha, test.time = test.time,
+      record.check = record.check, estimate.only = TRUE
     )
   })
 

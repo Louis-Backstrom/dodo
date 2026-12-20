@@ -10,6 +10,7 @@ RS03F1(
   conf.int = "two-sided",
   k = ifelse(length(records) >= 10, 10, length(records)),
   test.time = as.numeric(format(Sys.Date(), "\%Y")),
+  record.check = "error",
   ...
 )
 }
@@ -28,6 +29,10 @@ the whole sighting record, if there are fewer than 10 records).}
 
 \item{test.time}{end of the observation period, typically the present day
 (defaults to the current year).}
+
+\item{record.check}{what to do with duplicated final sighting times (a
+violation of an assumption of the model). Two options: \code{error} (default,
+throws an error) and \code{remove} (duplicates are removed from the data).}
 
 \item{...}{Additional internal arguments used by other model functions. Not
 intended for direct use.}

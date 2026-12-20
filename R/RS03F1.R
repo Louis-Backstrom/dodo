@@ -16,6 +16,9 @@
 #' the whole sighting record, if there are fewer than 10 records).
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
+#' @param record.check what to do with duplicated final sighting times (a
+#' violation of an assumption of the model). Two options: `error` (default,
+#' throws an error) and `remove` (duplicates are removed from the data).
 #' @param ... Additional internal arguments used by other model functions. Not
 #' intended for direct use.
 #'
@@ -58,9 +61,34 @@
 
 RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
                    k = ifelse(length(records) >= 10, 10, length(records)),
-                   test.time = as.numeric(format(Sys.Date(), "%Y")), ...) {
+                   test.time = as.numeric(format(Sys.Date(), "%Y")),
+                   record.check = "error", ...) {
   # Allow for estimate only output (for faster BR19F3 evaluation)
   estimate.only <- isTRUE(list(...)$estimate.only)
+
+  # Check whether records are in valid format (no duplicated sighting times)
+  format_valid <- sum(records == max(records)) == 1
+
+  # If record format is not valid, apply fix as specified in function call
+  if (format_valid == FALSE) {
+    if (record.check == "error") {
+      # If record.check = "error", throw an error
+      stop("at least two sightings occur at the same time")
+    } else if (record.check == "remove") {
+      # If record.check = "remove", remove duplicated sightings
+      warning(paste0(
+        sum(records == max(records)) - 1,
+        " duplicated sightings have been removed"
+      ))
+      records <- records[!duplicated(records, fromLast = TRUE) |
+        records != max(records)]
+    } else {
+      stop(
+        "at least two sightings occur at the same time:",
+        "specify a valid solution using the record.check argument"
+      )
+    }
+  }
 
   # Sort records
   records <- sort(records)

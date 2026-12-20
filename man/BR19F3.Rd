@@ -9,6 +9,7 @@ BR19F3(
   alpha = 0.05,
   init.time = min(records$time),
   test.time = as.numeric(format(Sys.Date(), "\%Y")),
+  record.check = "error",
   n.iter = 10000
 )
 }
@@ -24,6 +25,11 @@ the first sighting, in which case this sighting is removed from the record.}
 
 \item{test.time}{end of the observation period, typically the present day
 (defaults to the current year).}
+
+\item{record.check}{what to do with duplicated final sighting times (a
+violation of an assumption of the underlying Roberts & Solow model). Two
+options: \code{error} (default, throws an error) and \code{remove} (duplicates are
+removed from the data).}
 
 \item{n.iter}{number of iterations to run (defaults to 10,000).}
 }
