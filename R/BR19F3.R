@@ -14,7 +14,7 @@
 #' (defaults to the current year).
 #' @param record.check what to do with duplicated final sighting times (a
 #' violation of an assumption of the underlying Roberts & Solow model). Two
-#' options: `error` (default, throws an error) and `remove` (duplicates are
+#' options: `"error"` (default, throws an error) and `"remove"` (duplicates are
 #' removed from the data).
 #' @param n.iter number of iterations to run (defaults to 10,000).
 #'

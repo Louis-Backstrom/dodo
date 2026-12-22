@@ -14,7 +14,7 @@
 #' probability at. Defaults to the end of the observation period.
 #' @param record.check what to do with uncertain sightings that occur in the
 #' same time interval as a certain sighting (a violation of an assumption of
-#' the model). Two options: `error` (default, throws an error) and `remove`
+#' the model). Two options: `"error"` (default, throws an error) and `"remove"`
 #' (problematic uncertain sightings are removed from the data).
 #' @param n.chains number of MCMC chains to run. Defaults to 4.
 #' @param n.iter number of iterations in each chain. Defaults to 110,000.

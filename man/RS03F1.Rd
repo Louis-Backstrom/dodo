@@ -8,7 +8,7 @@ RS03F1(
   records,
   alpha = 0.05,
   conf.int = "two-sided",
-  k = ifelse(length(records) >= 10, 10, length(records)),
+  k = NULL,
   test.time = as.numeric(format(Sys.Date(), "\%Y")),
   record.check = "error",
   ...
@@ -25,14 +25,15 @@ the \eqn{1 - \alpha} confidence interval.}
 are \code{"two-sided"} (the default) or \code{"one-sided"}.}
 
 \item{k}{number of most recent sighting records to use (defaults to 10, or
-the whole sighting record, if there are fewer than 10 records).}
+all available records if fewer than 10 remain after removing tied final
+sightings (if \code{record.check = "remove"})).}
 
 \item{test.time}{end of the observation period, typically the present day
 (defaults to the current year).}
 
 \item{record.check}{what to do with duplicated final sighting times (a
-violation of an assumption of the model). Two options: \code{error} (default,
-throws an error) and \code{remove} (duplicates are removed from the data).}
+violation of an assumption of the model). Two options: \code{"error"} (default,
+throws an error) and \code{"remove"} (duplicates are removed from the data).}
 
 \item{...}{Additional internal arguments used by other model functions. Not
 intended for direct use.}

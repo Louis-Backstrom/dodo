@@ -30,7 +30,7 @@ probability at. Defaults to the end of the observation period.}
 
 \item{record.check}{what to do with uncertain sightings that occur in the
 same time interval as a certain sighting (a violation of an assumption of
-the model). Two options: \code{error} (default, throws an error) and \code{remove}
+the model). Two options: \code{"error"} (default, throws an error) and \code{"remove"}
 (problematic uncertain sightings are removed from the data).}
 
 \item{n.chains}{number of MCMC chains to run. Defaults to 4.}

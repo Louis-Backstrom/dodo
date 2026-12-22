@@ -24,7 +24,7 @@ the \eqn{1 - \alpha} confidence interval.}
 
 \item{record.check}{what to do with duplicated final sighting times (a
 violation of an assumption of the underlying Roberts & Solow model). Two
-options: \code{error} (default, throws an error) and \code{remove} (duplicates are
+options: \code{"error"} (default, throws an error) and \code{"remove"} (duplicates are
 removed from the data).}
 
 \item{n.iter}{number of iterations to run (defaults to 10,000).}

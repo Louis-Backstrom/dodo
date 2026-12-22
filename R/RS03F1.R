@@ -13,12 +13,13 @@
 #' @param conf.int what kind of confidence interval to present. Valid options
 #' are `"two-sided"` (the default) or `"one-sided"`.
 #' @param k number of most recent sighting records to use (defaults to 10, or
-#' the whole sighting record, if there are fewer than 10 records).
+#' all available records if fewer than 10 remain after removing tied final
+#' sightings (if `record.check = "remove"`)).
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
 #' @param record.check what to do with duplicated final sighting times (a
-#' violation of an assumption of the model). Two options: `error` (default,
-#' throws an error) and `remove` (duplicates are removed from the data).
+#' violation of an assumption of the model). Two options: `"error"` (default,
+#' throws an error) and `"remove"` (duplicates are removed from the data).
 #' @param ... Additional internal arguments used by other model functions. Not
 #' intended for direct use.
 #'
@@ -60,7 +61,7 @@
 #' @export
 
 RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
-                   k = ifelse(length(records) >= 10, 10, length(records)),
+                   k = NULL,
                    test.time = as.numeric(format(Sys.Date(), "%Y")),
                    record.check = "error", ...) {
   # Allow for estimate only output (for faster BR19F3 evaluation)
@@ -95,6 +96,14 @@ RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
 
   # Determine number of records
   n <- length(records)
+
+  if (is.null(k)) {
+    k <- min(10, n)
+  }
+  k <- min(k, n)
+  if (k < 3) {
+    stop("at least 3 records are required")
+  }
 
   # Set up function components
   sights <- sort(records, decreasing = TRUE)[1:k]

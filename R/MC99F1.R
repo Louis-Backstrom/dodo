@@ -55,8 +55,17 @@ MC99F1 <- function(records, alpha = 0.05,
   # Calculate width of test gap
   w <- test.time - max(records)
 
+  # Calculate gap ratio
+  w_i <- if (w <= 0) {
+    0
+  } else if (i == 0) {
+    Inf
+  } else {
+    w / i
+  }
+
   # Calculate p-value
-  p.value <- exp((w / i) * log(0.5))
+  p.value <- exp(w_i * log(0.5))
 
   # Output
   output <- list(
