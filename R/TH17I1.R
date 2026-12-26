@@ -58,10 +58,10 @@ TH17I1 <- function(records, surveys) {
     } else {
       PXt1 <- (1 - data[i, ]$epsilon * data[i, ]$p_i *
         data[i, ]$p_r) * PXt
-      PXt1_lower <- (1 - data[i, ]$epsilon_lower * data[i, ]$p_i_lower *
-        data[i, ]$p_r_lower) * PXt_lower
-      PXt1_upper <- (1 - data[i, ]$epsilon_upper * data[i, ]$p_i_upper *
-        data[i, ]$p_r_upper) * PXt_upper
+      PXt1_lower <- (1 - data[i, ]$epsilon_upper * data[i, ]$p_i_upper *
+        data[i, ]$p_r_upper) * PXt_lower
+      PXt1_upper <- (1 - data[i, ]$epsilon_lower * data[i, ]$p_i_lower *
+        data[i, ]$p_r_lower) * PXt_upper
     }
 
     data[i, ]$PXt <- PXt1
@@ -72,12 +72,6 @@ TH17I1 <- function(records, surveys) {
     PXt_upper <- PXt1_upper
     PXt <- PXt1
   }
-
-  # Swap lower and upper names
-  n <- ncol(data)
-  temp <- data[[n - 1]]
-  data[[n - 1]] <- data[[n]]
-  data[[n]] <- temp
 
   # Output
   output <- list(

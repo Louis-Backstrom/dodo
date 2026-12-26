@@ -1,6 +1,6 @@
 fit.func1 <- function(y, phi1, phi2, lambda1, lambda2, iter = 1E5,
                       initphi = 0.5, initlambda = 0.5) {
-  pos <- (seq_along(y))[y == 1]
+  pos <- (1:length(y))[y == 1]
   final <- pos[length(pos)]
   obs <- length(y)
 
@@ -12,7 +12,7 @@ fit.func1 <- function(y, phi1, phi2, lambda1, lambda2, iter = 1E5,
 
   for (i in 1:iter) {
     newz <- impute(curr.phi, curr.lambda, periods)
-    index <- (seq_along(newz))[newz == 1]
+    index <- (1:length(newz))[newz == 1]
     extra.y <- NA
 
     if (index > periods) {
@@ -42,7 +42,7 @@ impute <- function(phi, lambda, periods) {
 }
 
 sim.N <- function(pgr, time, N0) {
-  return(exp(log(N0) + cumsum(c(0, rep(pgr, time - 1)))))
+  return(N0 * exp(pgr * (seq_len(time) - 1)))
 }
 
 logit <- function(x) {
@@ -54,19 +54,12 @@ correct.negative <- function(x) {
 }
 
 impute.TE <- function(p.cease) {
-  p.cease <- correct.negative(p.cease)
-  p.cens <- utils::tail(p.cease, 1)
-  if (sign(p.cens < 0)) {
-    p.cens <- 0
-  }
+  result <- sample.int(length(p.cease), 1, prob = p.cease)
 
-  TE.draw <- stats::rmultinom(1, 1, p.cease)
-
-  result <- (seq_along(p.cease))[TE.draw == 1]
-  if (result <= (length(p.cease) - 1)) {
+  if (result < length(p.cease)) {
     return(result)
   } else {
-    return(NA)
+    return(NA_integer_)
   }
 }
 
@@ -78,7 +71,7 @@ calc.pars <- function(p, y) {
   N0 <- p[5]
   obs <- length(y)
 
-  pos <- (seq_along(y))[y == 1]
+  pos <- (1:length(y))[y == 1]
   final <- utils::tail(pos, 1)
   zero.count <- obs - final
   N.traj <- sim.N(N0 = N0, pgr = pgr, time = obs)
@@ -96,8 +89,7 @@ calc.pars <- function(p, y) {
     if (zero.count == 1) {
       p_cease_vec <- phis_sub
     } else {
-      cp <- cumprod((1 - phis_sub[-zero.count]) *
-        (1 - lambdas_sub[-zero.count]))
+      cp <- cumprod((1 - phis_sub[-zero.count]) * (1 - lambdas_sub[-zero.count]))
       p_cease_vec <- numeric(zero.count)
       p_cease_vec[1] <- phis_sub[1]
       p_cease_vec[2:zero.count] <- phis_sub[2:zero.count] * cp
@@ -191,7 +183,7 @@ lnL.N0.prior <- function(x) {
 }
 
 pgr.prior <- function(x) {
-  return(stats::dunif(x, min = -2.3, max = 0.69, log = FALSE))
+  return(stats::dunif(x, min = -2.3, max = 0.69, log = F))
 }
 
 lnL.pgr.prior <- function(x) {
@@ -263,84 +255,79 @@ fit.func2 <- function(N0.init = 1, y, iter = 100, pgr.init = 0.0,
     TE.imp <- curr.vals$TE
     y.obs <- curr.vals$y.obs
 
-    curr.lnLik.delta <- lnL.lam(lams = curr.vals$lambdas, ys = y.obs) +
-      lnL.delta.prior(curr.p[2])
+    curr.lnL.lam <- lnL.lam(curr.vals$lambdas, y.obs)
+    curr.lnL.phi <- lnL.phi(curr.vals$phis, TE.imp)
+
+    curr.lnLik.delta <- curr.lnL.lam + lnL.delta.prior(curr.p[2])
 
     prop.p <- curr.p
     prop.p[2] <- propose.delta(curr.p[2])
-    prop.vals <- calc.pars.given.TE(p = prop.p, TE = TE.imp, y = y)
+    prop.vals <- curr.vals
+    prop.vals$lambdas <- 1 - exp(-prop.p[2] * curr.vals$N)
 
-    prop.lnLik.delta <- lnL.lam(lams = prop.vals$lambdas, ys = y.obs) +
-      lnL.delta.prior(prop.p[2])
+    prop.lnL.lam <- lnL.lam(prop.vals$lambdas, y.obs)
+    prop.lnLik.delta <- prop.lnL.lam + lnL.delta.prior(prop.p[2])
 
     LR <- exp(prop.lnLik.delta - curr.lnLik.delta +
       q.delta(curr.p[2], prop.p[2]) - q.delta(prop.p[2], curr.p[2]))
 
-    if (stats::runif(1) < LR && !is.na(LR)) {
+    if (stats::runif(1) < LR & !is.na(LR)) {
       curr.p <- prop.p
       curr.vals <- prop.vals
+      curr.lnL.lam <- prop.lnL.lam
       result[i, 8] <- 1
     } else {
       result[i, 8] <- 0
     }
 
-    curr.lnLik.eps <- lnL.phi(phis = curr.vals$phis, TE = TE.imp) +
+    curr.lnLik.eps <- curr.lnL.phi +
       lnL.eps0.prior(curr.p[3]) + lnL.eps1.prior(curr.p[4])
 
     prop.p <- curr.p
     prop.p[3:4] <- c(propose.eps0(curr.p[3]), propose.eps1(curr.p[4]))
-    prop.vals <- calc.pars.given.TE(p = prop.p, TE = TE.imp, y = y)
+    prop.vals <- curr.vals
+    lp <- prop.p[3] - prop.p[4] * log(curr.vals$N)
+    prop.vals$phis <- ifelse(lp > 50, 1, stats::plogis(lp))
 
-    prop.lnLik.eps <- lnL.phi(phis = prop.vals$phis, TE = TE.imp) +
+    prop.lnL.phi <- lnL.phi(prop.vals$phis, TE.imp)
+    prop.lnLik.eps <- prop.lnL.phi +
       lnL.eps0.prior(prop.p[3]) + lnL.eps1.prior(prop.p[4])
     LR <- exp(prop.lnLik.eps - curr.lnLik.eps + q.eps1(curr.p[4], prop.p[4]) -
       q.eps1(prop.p[4], curr.p[4]))
 
-    if (stats::runif(1) < LR && !is.na(LR)) {
+    if (stats::runif(1) < LR & !is.na(LR)) {
       curr.p <- prop.p
       curr.vals <- prop.vals
+      curr.lnL.phi <- prop.lnL.phi
       result[i, 9] <- 1
     } else {
       result[i, 9] <- 0
     }
 
-    curr.lnLik.pgr <- lnL.lam(lams = curr.vals$lambdas, ys = y.obs) +
-      lnL.phi(phis = curr.vals$phis, TE = TE.imp) + lnL.pgr.prior(curr.p[1])
+    curr.lnLik.pgr <- curr.lnL.lam + curr.lnL.phi +
+      lnL.pgr.prior(curr.p[1])
     prop.p <- curr.p
     prop.p[1] <- propose.pgr(curr.p[1])
     prop.vals <- calc.pars.given.TE(p = prop.p, TE = TE.imp, y = y)
 
-    prop.lnLik.pgr <- lnL.lam(lams = prop.vals$lambdas, ys = y.obs) +
-      lnL.phi(phis = prop.vals$phis, TE = TE.imp) + lnL.pgr.prior(prop.p[1])
+    prop.lnL.lam <- lnL.lam(prop.vals$lambdas, y.obs)
+    prop.lnL.phi <- lnL.phi(prop.vals$phis, TE.imp)
+
+    prop.lnLik.pgr <- prop.lnL.lam + prop.lnL.phi +
+      lnL.pgr.prior(prop.p[1])
     LR <- exp(prop.lnLik.pgr - curr.lnLik.pgr)
 
-    if (stats::runif(1) < LR && !is.na(LR)) {
+    if (stats::runif(1) < LR & !is.na(LR)) {
       curr.p <- prop.p
       curr.vals <- prop.vals
+      curr.lnL.lam <- prop.lnL.lam
+      curr.lnL.phi <- prop.lnL.phi
       result[i, 7] <- 1
     } else {
       result[i, 7] <- 0
     }
 
-    curr.lnLik.N0 <- lnL.lam(lams = curr.vals$lambdas, ys = y.obs) +
-      lnL.phi(phis = curr.vals$phis, TE = TE.imp) + lnL.N0.prior(curr.p[5])
-
-    prop.p <- curr.p
-    prop.p[5] <- propose.N0(curr.p[5])
-    prop.vals <- calc.pars.given.TE(p = prop.p, TE = TE.imp, y = y)
-
-    prop.lnLik.N0 <- lnL.lam(lams = prop.vals$lambdas, ys = y.obs) +
-      lnL.phi(phis = prop.vals$phis, TE = TE.imp) + lnL.N0.prior(prop.p[5])
-
-    LR <- exp(prop.lnLik.N0 - curr.lnLik.N0)
-
-    if (stats::runif(1) < LR && !is.na(LR)) {
-      curr.p <- prop.p
-      curr.vals <- prop.vals
-      result[i, 10] <- 1
-    } else {
-      result[i, 10] <- 0
-    }
+    result[i, 10] <- 1
 
     result[i, 1:6] <- c(curr.p, TE.imp)
   }

@@ -10,8 +10,6 @@
 #' \code{\link{convert_dodo}} for details).
 #' @param alpha desired significance level (defaults to \eqn{\alpha = 0.05}) of
 #' the \eqn{1 - \alpha} confidence interval.
-#' @param init.time start of the observation period. Defaults to the time of
-#' the first sighting, in which case this sighting is removed from the record.
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
 #' @param n.iter number of iterations to run (defaults to 10,000).
@@ -42,16 +40,11 @@
 #'
 #' @export
 
-BR19F5 <- function(records, alpha = 0.05, init.time = min(records$time),
+BR19F5 <- function(records, alpha = 0.05,
                    test.time = as.numeric(format(Sys.Date(), "%Y")),
                    n.iter = 1e4) {
   # Sort records
   records <- sort_by(records, ~time)
-
-  # If using first record as init.time, remove this from the record sequence
-  if (init.time == min(records$time)) {
-    records <- records[-1, ]
-  }
 
   # Sample using sighting certainty as inclusion probability
   samples <- replicate(
@@ -69,7 +62,6 @@ BR19F5 <- function(records, alpha = 0.05, init.time = min(records$time),
   output <- list(
     records = records,
     alpha = alpha,
-    init.time = init.time,
     test.time = test.time,
     n.iter = n.iter,
     p.extant = mean(estimates > test.time),

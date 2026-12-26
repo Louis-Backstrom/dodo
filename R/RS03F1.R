@@ -13,12 +13,18 @@
 #' @param conf.int what kind of confidence interval to present. Valid options
 #' are `"two-sided"` (the default) or `"one-sided"`.
 #' @param k number of most recent sighting records to use (defaults to 10, or
-#' the whole sighting record, if there are fewer than 10 records).
+#' all available records if fewer than 10 remain after removing tied final
+#' sightings (if `record.check = "remove"`)).
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
+#' @param record.check what to do with duplicated final sighting times (a
+#' violation of an assumption of the model). Two options: `"error"` (default,
+#' throws an error) and `"remove"` (duplicates are removed from the data).
+#' @param ... Additional internal arguments used by other model functions. Not
+#' intended for direct use.
 #'
-#' @returns a `dodo_fit` object with the original parameters and the p-value,
-#' point estimate, and confidence interval included as elements. The confidence
+#' @returns a `list` object with the original parameters and the p-value, point
+#' estimate, and confidence interval included as elements. The confidence
 #' interval is a two-element numeric vector called `conf.int`.
 #'
 #' @note
@@ -55,19 +61,68 @@
 #' @export
 
 RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
-                   k = ifelse(length(records) >= 10, 10, length(records)),
-                   test.time = as.numeric(format(Sys.Date(), "%Y"))) {
+                   k = NULL,
+                   test.time = as.numeric(format(Sys.Date(), "%Y")),
+                   record.check = "error", ...) {
+  # Allow for estimate only output (for faster BR19F3 evaluation)
+  estimate.only <- isTRUE(list(...)$estimate.only)
+
+  # Check whether records are in valid format (no duplicated sighting times)
+  format_valid <- sum(records == max(records)) == 1
+
+  # If record format is not valid, apply fix as specified in function call
+  if (format_valid == FALSE) {
+    if (record.check == "error") {
+      # If record.check = "error", throw an error
+      stop("at least two sightings occur at the same time")
+    } else if (record.check == "remove") {
+      # If record.check = "remove", remove duplicated sightings
+      warning(paste0(
+        sum(records == max(records)) - 1,
+        " duplicated sightings have been removed"
+      ))
+      records <- records[!duplicated(records, fromLast = TRUE) |
+        records != max(records)]
+    } else {
+      stop(
+        "at least two sightings occur at the same time:",
+        "specify a valid solution using the record.check argument"
+      )
+    }
+  }
+
   # Sort records
   records <- sort(records)
 
   # Determine number of records
   n <- length(records)
 
+  if (is.null(k)) {
+    k <- min(10, n)
+  }
+  k <- min(k, n)
+  if (k < 3) {
+    stop("at least 3 records are required")
+  }
+
   # Set up function components
   sights <- sort(records, decreasing = TRUE)[1:k]
   v <- (1 / (k - 1)) *
     sum(log((sights[1] - sights[k]) / (sights[1] - sights[2:(k - 1)])))
-  e <- matrix(rep(1, k), ncol = 1)
+  if (!is.finite(v) || v <= 0) {
+    stop("invalid shape parameter: check for tied record times")
+  }
+  lambda <- outer(1:k, 1:k, myfun, v = v)
+  lambda <- ifelse(lower.tri(lambda), lambda, t(lambda))
+  z <- solve(lambda, rep(1, k))
+  a <- z / sum(z)
+
+  # Calculate model estimates
+  estimate <- sum(t(a) %*% sights)
+  if (estimate.only) {
+    return(as.numeric(estimate))
+  }
+
   if (conf.int == "two-sided") {
     SL <- (-log(1 - alpha / 2) / length(sights))^-v
     SU <- (-log(alpha / 2) / length(sights))^-v
@@ -80,24 +135,15 @@ RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
       "two-sided"
     )
   }
-  lambda <- outer(1:k, 1:k, myfun, v = v)
-  lambda <- ifelse(lower.tri(lambda), lambda, t(lambda))
-  a <- as.vector(solve(t(e) %*% solve(lambda) %*% e)) * solve(lambda) %*% e
-
-  # Calculate model estimates
   conf.int.lower <- max(sights) + ((max(sights) - min(sights)) / (SL - 1))
   conf.int.upper <- max(sights) + ((max(sights) - min(sights)) / (SU - 1))
-  estimate <- sum(t(a) %*% sights)
+  if (!is.finite(conf.int.lower) || !is.finite(conf.int.upper) ||
+    conf.int.lower >= conf.int.upper) {
+    warning("confidence interval estimation failed")
+  }
+
   p.value <- exp(-k * ((test.time - sights[1]) / (test.time - sights[k]))^
     (1 / v))
-
-  if (conf.int.lower >= conf.int.upper) {
-    if (conf.int.lower == conf.int.upper && is.na(estimate)) {
-      estimate <- conf.int.lower
-      warning("point estimate was NA and CI width is 0: replacing with CI")
-    }
-    warning("confidence interval estimation produced an invalid interval")
-  }
 
   # Output
   output <- list(
@@ -110,7 +156,7 @@ RS03F1 <- function(records, alpha = 0.05, conf.int = "two-sided",
     conf.int = c(conf.int.lower, conf.int.upper)
   )
 
-  return(dodo_fit(output, model = "RS03F1"))
+  return(output)
 }
 
 #' @title myfun from sExtinct package

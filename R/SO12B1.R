@@ -56,7 +56,7 @@ SO12B1 <- function(records, init.time, increment = 0.01, gamma = 1,
                    record.check = "error") {
   # Check whether records are in valid format (first uncertain sighting follows
   # the last certain sighting)
-  min_u <- min(which(records$uncertain == 1))
+  min_u <- suppressWarnings(min(which(records$uncertain == 1)))
   max_c <- max(which(records$certain == 1))
   format_valid <- min_u > max_c
 

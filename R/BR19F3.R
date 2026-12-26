@@ -10,13 +10,15 @@
 #' \code{\link{convert_dodo}} for details).
 #' @param alpha desired significance level (defaults to \eqn{\alpha = 0.05}) of
 #' the \eqn{1 - \alpha} confidence interval.
-#' @param init.time start of the observation period. Defaults to the time of
-#' the first sighting, in which case this sighting is removed from the record.
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
+#' @param record.check what to do with duplicated final sighting times (a
+#' violation of an assumption of the underlying Roberts & Solow model). Two
+#' options: `"error"` (default, throws an error) and `"remove"` (duplicates are
+#' removed from the data).
 #' @param n.iter number of iterations to run (defaults to 10,000).
 #'
-#' @returns a `dodo_fit` object with the original parameters and the p(extant),
+#' @returns a `list` object with the original parameters and the probability,
 #' point estimate, and confidence interval included as elements. The confidence
 #' interval is a two-element numeric vector called `conf.int`.
 #'
@@ -47,39 +49,29 @@
 #'
 #' @export
 
-BR19F3 <- function(records, alpha = 0.05, init.time = min(records$time),
+BR19F3 <- function(records, alpha = 0.05,
                    test.time = as.numeric(format(Sys.Date(), "%Y")),
-                   n.iter = 1e4) {
+                   record.check = "error", n.iter = 1e4) {
   # Sort records
   records <- sort_by(records, ~time)
 
-  # If using first record as init.time, remove this from the record sequence
-  if (init.time == min(records$time)) {
-    records <- records[-1, ]
-  }
-
   # Sample using sighting certainty as inclusion probability
-  samples <- replicate(
-    n = n.iter,
-    expr = records[
-      stats::runif(nrow(records)) <= records$certainty,
-      "time"
-    ],
-    simplify = FALSE
-  )
+  times <- records$time
+  certainty <- records$certainty
+  n <- length(times)
 
-  # Run RS03F1 on samples
-  estimates <- sapply(samples, function(x) {
+  estimates <- replicate(n.iter, {
+    x <- times[stats::runif(n) <= certainty]
+
     RS03F1(
-      records = x, alpha = alpha,
-      test.time = test.time
-    )$estimate
+      records = x, alpha = alpha, test.time = test.time,
+      record.check = record.check, estimate.only = TRUE
+    )
   })
 
   output <- list(
     records = records,
     alpha = alpha,
-    init.time = init.time,
     test.time = test.time,
     n.iter = n.iter,
     p.extant = mean(estimates > test.time),
@@ -87,5 +79,5 @@ BR19F3 <- function(records, alpha = 0.05, init.time = min(records$time),
     conf.int = as.numeric(stats::quantile(estimates, c(0, 1 - alpha)))
   )
 
-  return(dodo_fit(output, model = "BR19F3"))
+  return(output)
 }

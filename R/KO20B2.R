@@ -21,7 +21,7 @@
 #' probability at. Defaults to the end of the observation period.
 #' @param record.check what to do with uncertain sightings that occur in the
 #' same time interval as a certain sighting (a violation of an assumption of
-#' the model. Two options: `error` (default, throws an error) and `remove`
+#' the model). Two options: `"error"` (default, throws an error) and `"remove"`
 #' (problematic uncertain sightings are removed from the data).
 #' @param n.chains number of MCMC chains to run. Defaults to 4.
 #' @param n.iter number of iterations in each chain. Defaults to 110,000.
@@ -168,8 +168,6 @@ posterior_cer_uncer_mcmc <- function(y_c, y_u, n.chains = 4, n.iter = 11e4,
     stop("package 'rjags' is required but could not be found")
   }
 
-  set.seed(1234)
-
   n_c <- sum(y_c)
   n_u <- sum(y_u)
   Tt <- length(y_c)
@@ -212,12 +210,12 @@ posterior_cer_uncer_mcmc <- function(y_c, y_u, n.chains = 4, n.iter = 11e4,
 
       tau_0 ~ dnegbin(theta, 1)
       tau <- tau_0 + 1
-      theta ~ dunif(0, 1)
+      theta ~ stats::dunif(0, 1)
 
       pu <- puv * (1 - pui) + pui * (1 - puv) + puv * pui
-      pui ~ dunif(0, 1)
-      puv ~ dunif(0, 1)
-      pc ~ dunif(0, 1)
+      pui ~ stats::dunif(0, 1)
+      puv ~ stats::dunif(0, 1)
+      pc ~ stats::dunif(0, 1)
 
       # 2. Likelihood
       for (t in 1:t_n) {

@@ -11,10 +11,13 @@
 #' @param test.time end of the observation period, typically the present day
 #' (defaults to the current year).
 #' @param threshold cutoff certainty value for which sightings to consider
-#' certain (for binary/discrete certain/uncertain models). Defaults to `0.9`.
-#' @param unique whether to deduplicate the dataset (to mitigate nonidependence
-#' issues). Defaults to `TRUE`, in which case the dataset is grouped by every
-#' column except `time`, with the most recent row kept for each group.
+#' certain (for binary certain/uncertain models). Defaults to `0.9`.
+#' @param unique how to deduplicate the dataset (to mitigate nonidependence
+#' issues). If `FALSE`, no records are deduplicated. If `TRUE`, records are
+#' deduplicated using all columns except `time` and the three certainty columns,
+#' with the most recent record retained within each group. Alternatively, a
+#' character vector giving the columns to use for deduplication can be supplied.
+#' Defaults to `TRUE`.
 #' @param aggregate what function to use when aggregating records into `iucn`
 #' format. Default is `"pci_prod"`, which returns \eqn{1 - \prod(1 - x)} where
 #' \eqn{x} is the vector of certainty values for each time step. Other sensible
@@ -24,8 +27,8 @@
 #' @param certainty_lower name of the column with certainty lower bound values.
 #' @param certainty_upper name of the column with certainty upper bound values.
 #'
-#' @returns a `list` object with 12 elements: the original parameters
-#' `init.time`, `test.time`, `threshold`, and `unique`, and the 8 converted
+#' @returns a `list` object with 11 elements: the original parameters
+#' `init.time`, `test.time`, `threshold`, and `unique`, and the 7 converted
 #' datasets.
 #'
 #' @section Data Formats:
@@ -53,12 +56,6 @@
 #' (integer) time intervals between `init.time` and `test.time` for the taxon
 #' of interest, and the second being the equivalent vector for uncertain
 #' sightings. See e.g. \code{\link{KO20B2}}.
-#'
-#' **`udis`**: *discrete uncertain sightings*. A `data.frame` with two columns,
-#' the first being the vector of counts of certain sightings at all discrete
-#' (integer) time intervals between `init.time` and `test.time` for the taxon
-#' of interest, and the second being the equivalent vector for uncertain
-#' sightings. See e.g. \code{\link{BA26B2}}.
 #'
 #' **`umcb`**: *multi-class binary uncertain sightings*. A `data.frame` of 0/1
 #' sighting states at all discrete (integer) time intervals between `init.time`
@@ -97,11 +94,39 @@ convert_dodo <- function(x, init.time,
   x <- x[x[[time]] <= test.time, ]
 
   # Remove duplicates
-  if (unique == TRUE) {
-    x <- stats::aggregate(x[[time]], by = x[setdiff(names(x), time)], FUN = max)
-    names(x)[names(x) == "x"] <- time
-    x <- x[c(time, setdiff(names(x), time))]
-    x <- x[order(x[, time]), ]
+  if (!identical(unique, FALSE)) {
+    if (identical(unique, TRUE)) {
+      unique_cols <- setdiff(names(x), time)
+    } else if (is.character(unique)) {
+      unique_cols <- unique
+    } else {
+      stop("`unique` must be `TRUE`, `FALSE`, or a character vector")
+    }
+
+    if (!all(unique_cols %in% names(x))) {
+      stop(
+        "columns specified in `unique` not found in `x`: ",
+        paste(setdiff(unique_cols, names(x)), collapse = ", ")
+      )
+    }
+
+    certainty_cols <- c(certainty, certainty_lower, certainty_upper)
+
+    if (
+      setequal(names(x), c(time, certainty_cols)) &&
+        setequal(unique_cols, certainty_cols)
+    ) {
+      warning(
+        "The dataset contains no columns other than `time` and the three ",
+        "certainty columns. Sightings with identical certainty values will be ",
+        "treated as duplicates, with only the most recent retained. ",
+        "This may be unintended."
+      )
+    }
+
+    x <- x[order(x[[time]], decreasing = TRUE), ]
+    x <- x[!duplicated(x[unique_cols]), ]
+    x <- x[order(x[[time]]), ]
   }
 
   # Continuous certain sightings
@@ -127,17 +152,6 @@ convert_dodo <- function(x, init.time,
     ))
   )
 
-  # Discrete uncertain sightings from init.time to test.time
-  x_udis <- data.frame(
-    certain = x_cdis,
-    uncertain = as.integer(table(factor(
-      sort(
-        x[x[[certainty]] < threshold, time]
-      ),
-      levels = init.time:test.time
-    )))
-  )
-
   # Multi-class binary uncertain sightings from init.time to test.time
   x_umcb <- data.frame(time = init.time:test.time)
   for (certainty_class in sort(unique(x[[certainty]]), decreasing = TRUE)) {
@@ -156,7 +170,7 @@ convert_dodo <- function(x, init.time,
   # IUCN format records from init.time to test.time
   x_iucn <- data.frame(time = init.time:test.time)
   x_iucn$record <- x_iucn$time %in% x[[time]]
-  x_iucn <- merge(x_iucn, stats::aggregate(
+  x_iucn <- merge(x_iucn, aggregate(
     x[, c(certainty, certainty_lower, certainty_upper)],
     by = x[time], FUN = aggregate
   ),
@@ -179,7 +193,6 @@ convert_dodo <- function(x, init.time,
     cdis = x_cdis,
     ucon = x_ucon,
     ubin = x_ubin,
-    udis = x_udis,
     umcb = x_umcb,
     iucn = x_iucn
   )

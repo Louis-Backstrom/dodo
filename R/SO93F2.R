@@ -151,8 +151,7 @@ SO93F2 <- function(records, alpha = 0.05, init.time = min(records),
 #' @noRd
 
 Fx <- function(x, s, n, precBits = 1024) {
-  if (as.integer(floor(s / x)) == 0) {
-    warning("floor(s / x) is zero: setting Fx = 1")
+  if (x >= s) {
     return(Rmpfr::mpfr(1, precBits = precBits))
   }
 
