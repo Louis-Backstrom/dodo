@@ -27,8 +27,8 @@
 #' @param certainty_lower name of the column with certainty lower bound values.
 #' @param certainty_upper name of the column with certainty upper bound values.
 #'
-#' @returns a `list` object with 11 elements: the original parameters
-#' `init.time`, `test.time`, `threshold`, and `unique`, and the 7 converted
+#' @returns a `list` object with 12 elements: the original parameters
+#' `init.time`, `test.time`, `threshold`, and `unique`, and the 8 converted
 #' datasets.
 #'
 #' @section Data Formats:
@@ -56,6 +56,12 @@
 #' (integer) time intervals between `init.time` and `test.time` for the taxon
 #' of interest, and the second being the equivalent vector for uncertain
 #' sightings. See e.g. \code{\link{KO20B2}}.
+#'
+#' **`udis`**: *discrete uncertain sightings*. A `data.frame` with two columns,
+#' the first being the vector of counts of certain sightings at all discrete
+#' (integer) time intervals between `init.time` and `test.time` for the taxon
+#' of interest, and the second being the equivalent vector for uncertain
+#' sightings. See e.g. \code{\link{BA26B2}}.
 #'
 #' **`umcb`**: *multi-class binary uncertain sightings*. A `data.frame` of 0/1
 #' sighting states at all discrete (integer) time intervals between `init.time`
@@ -152,6 +158,17 @@ convert_dodo <- function(x, init.time,
     ))
   )
 
+  # Discrete uncertain sightings from init.time to test.time
+  x_udis <- data.frame(
+    certain = x_cdis,
+    uncertain = as.integer(table(factor(
+      sort(
+        x[x[[certainty]] < threshold, time]
+      ),
+      levels = init.time:test.time
+    )))
+  )
+
   # Multi-class binary uncertain sightings from init.time to test.time
   x_umcb <- data.frame(time = init.time:test.time)
   for (certainty_class in sort(unique(x[[certainty]]), decreasing = TRUE)) {
@@ -193,6 +210,7 @@ convert_dodo <- function(x, init.time,
     cdis = x_cdis,
     ucon = x_ucon,
     ubin = x_ubin,
+    udis = x_udis,
     umcb = x_umcb,
     iucn = x_iucn
   )
