@@ -73,11 +73,11 @@ LE14B2 <- function(records, alpha = 0.05, ci.type = "one-sided", init.time,
   # JAGS model
   model <- "
   model {
-    te ~ stats::dunif(0, T)
-    m[1] ~ stats::dunif(0, 100)
+    te ~ dunif(0, T)
+    m[1] ~ dunif(0, 100)
     f[1] <- 0
-    m[2] ~ stats::dunif(0, 100)
-    f[2] ~ stats::dunif(0, 100)
+    m[2] ~ dunif(0, 100)
+    f[2] ~ dunif(0, 100)
     Extant ~ dbern(0.5)
 
     p1_extant <- max(1.0E-6, min(1 - 1.0E-6, 1 - exp(-m[1])))
