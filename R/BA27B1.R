@@ -1,11 +1,11 @@
-#' @title Backstrom et al.'s (2026) "Uncertain Constant-effort" model
+#' @title Backstrom et al.'s (2027) "Certain-only Constant-effort" model
 #'
 #' @description
-#' Model 2 from Backstrom et al. 2026. Estimates a posterior probability that
+#' Model 1 from Backstrom et al. 2027. Estimates a posterior probability that
 #' the species is extant at the test time, and a point estimate and configurable
 #' \eqn{1 - \alpha} credible interval on the time of extinction.
 #'
-#' @param records sighting records in `udis` format (see
+#' @param records sighting records in `cdis` format (see
 #' \code{\link{convert_dodo}} for details).
 #' @param alpha desired threshold level (defaults to \eqn{\alpha = 0.05}) of
 #' the \eqn{1 - \alpha} credible interval.
@@ -21,15 +21,14 @@
 #' probability at. Defaults to the end of the observation period, \eqn{T}. If
 #' `test.time` is after \eqn{T}, the posterior allocation of extinction
 #' probability between \eqn{T} and `test.time` is entirely prior-driven.
-#' @param priors `list` with four elements: `theta_max`, `g`, `lambda_v`, and
-#' `lambda_i`. `theta_max`, `lambda_v`, and `lambda_i` are all `numeric` vectors
-#' of length two, `g` is a single `numeric`. The two elements in `theta_max`
-#' are the shape parameters for the Beta hyperprior on \eqn{\theta_{max}}. They
-#' default to (1, 10). `g` is the delay parameter for the lagged extinction
-#' hazard. It defaults to 10; a value of 0 recovers the constant-hazard
-#' geometric prior for extinction time. The two elements in `lambda_v` and
-#' `lambda_i` are the shape and rate parameters for the Gamma priors on
-#' \eqn{\lambda_v} and \eqn{\lambda_i}. They both default to (1, 5).
+#' @param priors `list` with three elements: `theta_max`, `g`, and `lambda`.
+#' Both `theta_max` and `lambda` are `numeric` vectors of length two, `g` is a
+#' single `numeric`. The two elements in `theta_max` are the shape parameters
+#' for the Beta hyperprior on \eqn{\theta_{max}}. They default to (1, 10). `g`
+#' is the delay parameter for the lagged extinction hazard. It defaults to 10;
+#' a value of 0 recovers the constant-hazard geometric prior for extinction
+#' time. The two elements in `lambda` are the shape and rate parameters for the
+#' Gamma prior on \eqn{\lambda}. They default to (1, 5).
 #' @param n.chains number of MCMC chains to run. Defaults to 4.
 #' @param n.iter number of iterations in each chain. Defaults to 110,000.
 #' @param n.burnin number of iterations to discard as burn-in. Defaults to
@@ -46,7 +45,8 @@
 #' estimate, and credible interval included as elements.
 #'
 #' @note
-#' Sampling effort is assumed to be constant.
+#' All sighting records are assumed to be certain and sampling effort is assumed
+#' to be constant.
 #'
 #' Extinction times up to `max(last.time, test.time)` are represented
 #' explicitly, where `last.time` is the final sampled time, i.e. \eqn{T}. All
@@ -70,22 +70,19 @@
 #'
 #' Backstrom, L. J. et al. (in prep).
 #'
-#' @seealso [BA26B1()], [BA26B3()], [BA26B4()]
+#' @seealso [BA27B2()], [BA27B3()], [BA27B4()]
 #'
 #' @examples
 #' \dontrun{
 #' # Run an example analysis using the Slender-billed Curlew data
-#' BA26B2(curlew$udis, init.time = 1817, test.time = 2022)
+#' BA27B1(curlew$cdis, init.time = 1817, test.time = 2022)
 #' }
 #'
 #' @export
 
-BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
-                   init.time, test.time = init.time + nrow(records) - 1,
-                   priors = list(
-                     theta_max = c(1, 10), g = 10,
-                     lambda_v = c(1, 5), lambda_i = c(1, 5)
-                   ),
+BA27B1 <- function(records, alpha = 0.05, ci.type = "one-sided",
+                   init.time, test.time = init.time + length(records) - 1,
+                   priors = list(theta_max = c(1, 10), g = 10, lambda = c(1, 5)),
                    n.chains = 4, n.iter = 11e4, n.burnin = 1e4, n.thin = 10,
                    do.diagnostics = default_diagnostics) {
   # Check if rjags is installed
@@ -116,31 +113,20 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
   }
 
   # Check that records are in a valid format
-  if (!is.data.frame(records) ||
-    !all(c("certain", "uncertain") %in% names(records))) {
-    stop("records must contain columns named 'certain' and 'uncertain'")
-  }
-
-  if (!is.numeric(records$certain) || !is.numeric(records$uncertain) ||
-    anyNA(records$certain) || anyNA(records$uncertain) ||
-    any(!is.finite(records$certain)) ||
-    any(!is.finite(records$uncertain)) ||
-    any(records$certain < 0) || any(records$uncertain < 0) ||
-    any(records$certain != floor(records$certain)) ||
-    any(records$uncertain != floor(records$uncertain))) {
+  if (!is.numeric(records) || anyNA(records) || any(!is.finite(records)) ||
+    any(records < 0) || any(records != floor(records))) {
     stop("records must contain only finite, non-negative integer counts")
   }
 
-  if (nrow(records) < 2L) {
+  if (length(records) < 2L) {
     stop("records must contain at least two sampling intervals")
   }
 
-  if (!any(records$certain > 0)) {
-    stop("records must contain at least one positive certain count")
+  if (!any(records > 0)) {
+    stop("records must contain at least one positive count")
   }
 
-  records$certain <- as.integer(records$certain)
-  records$uncertain <- as.integer(records$uncertain)
+  records <- as.integer(records)
 
   # Check that extinction time priors are in a valid format
   if (is.null(priors$theta_max) || !is.numeric(priors$theta_max) ||
@@ -155,32 +141,17 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
     stop("priors$g must be a single finite non-negative number")
   }
 
-  # Check that sighting rate priors are in a valid format
-  if (is.null(priors$lambda_v) || !is.numeric(priors$lambda_v) ||
-    length(priors$lambda_v) != 2L || anyNA(priors$lambda_v) ||
-    any(!is.finite(priors$lambda_v)) ||
-    any(priors$lambda_v <= 0)) {
-    stop("priors$lambda_v must be a finite positive vector of length 2")
+  # Check that sighting rate prior is in a valid format
+  if (is.null(priors$lambda) || !is.numeric(priors$lambda) ||
+    length(priors$lambda) != 2L || anyNA(priors$lambda) ||
+    any(!is.finite(priors$lambda)) || any(priors$lambda <= 0)) {
+    stop("priors$lambda must be a finite positive vector of length 2")
   }
-
-  if (is.null(priors$lambda_i) || !is.numeric(priors$lambda_i) ||
-    length(priors$lambda_i) != 2L || anyNA(priors$lambda_i) ||
-    any(!is.finite(priors$lambda_i)) ||
-    any(priors$lambda_i <= 0)) {
-    stop("priors$lambda_i must be a finite positive vector of length 2")
-  }
-
-  y_c <- records$certain
-  y_u <- records$uncertain
 
   # Calculate key values
-  bigT <- length(y_c)
-  t_m <- max(which(y_c > 0))
-  total_c <- sum(y_c)
-  total_u <- sum(y_u)
-  cumsum_u <- cumsum(y_u)
-  logfact_c <- sum(lfactorial(y_c))
-  logfact_u <- sum(lfactorial(y_u))
+  bigT <- length(records)
+  t_m <- max(which(records > 0))
+  total_records <- sum(records)
 
   last.time <- init.time + bigT - 1
   trun.time <- max(last.time, test.time) + 1
@@ -219,30 +190,19 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
     init_time = init.time,
     bigT = bigT,
     t_m = t_m,
-    total_c = total_c,
-    total_u = total_u,
-    cumsum_u = cumsum_u,
-    logfact_c = logfact_c,
-    logfact_u = logfact_u,
+    total_records = total_records,
     n_cat = n_cat,
     g = priors$g,
     theta_max_a = priors$theta_max[1],
     theta_max_b = priors$theta_max[2],
-    lambda_v_a = priors$lambda_v[1],
-    lambda_v_b = priors$lambda_v[2],
-    lambda_i_a = priors$lambda_i[1],
-    lambda_i_b = priors$lambda_i[2]
+    lambda_a = priors$lambda[1],
+    lambda_b = priors$lambda[2]
   )
 
   model_string <- "
     model {
       # 1. Priors
       theta_max ~ dbeta(theta_max_a, theta_max_b)
-
-      lambda_v ~ dgamma(lambda_v_a, lambda_v_b)
-      lambda_i ~ dgamma(lambda_i_a, lambda_i_b)
-
-      pi_e ~ dunif(0, 1)
 
       ## 1.1. Extinction time prior
       surv[1] <- 1
@@ -269,21 +229,7 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
       in_window <- step(bigT - tau_E0)
       n_extant <- in_window * tau_E0 + (1 - in_window) * bigT
 
-      total_u_e <- cumsum_u[n_extant]
-      total_u_x <- total_u - total_u_e
-
-      n_extinct <- bigT - n_extant
-
-      mu_c <- lambda_v * pi_e
-      mu_u_e <- lambda_v * (1 - pi_e) + lambda_i
-      mu_u_x <- lambda_i
-
-      loglik_c <- total_c * log(mu_c) - n_extant * mu_c - logfact_c
-      loglik_u_e <- total_u_e * log(mu_u_e) - n_extant * mu_u_e
-      loglik_u_x <- total_u_x * log(mu_u_x) - n_extinct * mu_u_x
-      loglik <- loglik_c + loglik_u_e + loglik_u_x -logfact_u
-
-      nll <- -loglik
+      nll <- (lambda_a + total_records) * log(lambda_b + n_extant)
       zeros ~ dpois(nll)
 
       tau_E <- init_time + tau_E0 - 1
@@ -297,9 +243,6 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
     list(
       theta_max = stats::runif(1, 0.01, 0.99),
       tau_cat = sample.int(n_cat, 1L),
-      lambda_v = stats::rgamma(1, priors$lambda_v[1], priors$lambda_v[2]),
-      lambda_i = stats::rgamma(1, priors$lambda_i[1], priors$lambda_i[2]),
-      pi_e = stats::runif(1, 0.01, 0.99),
       .RNG.name = "base::Mersenne-Twister",
       .RNG.seed = jags_seeds[chain]
     )
@@ -317,9 +260,37 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
     )
     stats::update(jags_model, n.iter = n.burnin)
     samples <- rjags::coda.samples(jags_model, variable.names = c(
-      "tau_E", "lambda_v", "lambda_i", "pi_e", "theta_max"
+      "tau_E", "tau_E0", "theta_max"
     ), n.iter = n.iter, thin = n.thin)
   }))
+
+  # Reconstruct lambda from its exact conditional posterior
+  samples <- coda::mcmc.list(
+    lapply(samples, function(chain) {
+      chain_matrix <- as.matrix(chain)
+
+      n_extant <- pmin(chain_matrix[, "tau_E0"], bigT)
+
+      lambda <- stats::rgamma(
+        n = nrow(chain_matrix),
+        shape = priors$lambda[1] + total_records,
+        rate = priors$lambda[2] + n_extant
+      )
+
+      output_matrix <- cbind(
+        tau_E = chain_matrix[, "tau_E"],
+        lambda = lambda,
+        theta_max = chain_matrix[, "theta_max"]
+      )
+
+      chain_parameters <- coda::mcpar(chain)
+
+      coda::mcmc(output_matrix,
+        start = chain_parameters[1],
+        end = chain_parameters[2], thin = chain_parameters[3]
+      )
+    })
+  )
 
   # Extract posteriors
   posterior <- as.data.frame(as.matrix(samples))
@@ -367,5 +338,5 @@ BA26B2 <- function(records, alpha = 0.05, ci.type = "one-sided",
     diagnostics = diagnostics
   )
 
-  return(dodo_fit(output, model = "BA26B2"))
+  return(dodo_fit(output, model = "BA27B1"))
 }

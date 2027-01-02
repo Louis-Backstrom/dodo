@@ -67,7 +67,7 @@ up to and including the last observed sighting.}
 calculations are run sequentially and the \code{future} package is not required.
 Values greater than one use a \code{future::multisession} plan. Defaults to 1.}
 
-\item{n.chains}{number of MCMC chains fitted by \code{\link[=BA26B1]{BA26B1()}}. Defaults to 4.}
+\item{n.chains}{number of MCMC chains fitted by \code{\link[=BA27B1]{BA27B1()}}. Defaults to 4.}
 
 \item{n.iter}{number of iterations in each chain. Defaults to 110,000.}
 
@@ -76,7 +76,7 @@ Values greater than one use a \code{future::multisession} plan. Defaults to 1.}
 
 \item{n.thin}{thinning rate. Defaults to 10.}
 
-\item{...}{additional arguments passed to \code{\link[=BA26B1]{BA26B1()}}. Arguments controlling
+\item{...}{additional arguments passed to \code{\link[=BA27B1]{BA27B1()}}. Arguments controlling
 the records, priors, MCMC settings, or diagnostics should not be supplied
 through \code{...}.}
 }
@@ -102,7 +102,7 @@ produced an error or a non-diagnostic warning.}
 }
 }
 \description{
-Calibrates the Beta hyperprior on \eqn{\theta_{max}} for \code{\link[=BA26B1]{BA26B1()}} by
+Calibrates the Beta hyperprior on \eqn{\theta_{max}} for \code{\link[=BA27B1]{BA27B1()}} by
 simulation. Candidate hyperpriors are assessed in terms of statistical power
 under simulated extinction and Type I error under simulated persistence.
 
@@ -156,7 +156,7 @@ parameter, and then the first Beta shape parameter.
 \note{
 This function may require a large number of MCMC fits. For example, the
 default of two sighting rate bounds, nine candidate priors, and 1,000
-simulations per scenario requires 36,000 calls to \code{\link[=BA26B1]{BA26B1()}}.
+simulations per scenario requires 36,000 calls to \code{\link[=BA27B1]{BA27B1()}}.
 
 MCMC diagnostics are disabled during calibration because the purpose is to
 compare classification behaviour across a large number of simulated
@@ -189,5 +189,5 @@ plot(calibration)
 Backstrom, L. J. et al. (in prep).
 }
 \seealso{
-\code{\link[=BA26B1]{BA26B1()}}
+\code{\link[=BA27B1]{BA27B1()}}
 }

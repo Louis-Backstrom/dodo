@@ -90,7 +90,7 @@ sightings. See e.g. \code{\link{KO20B2}}.
 the first being the vector of counts of certain sightings at all discrete
 (integer) time intervals between \code{init.time} and \code{test.time} for the taxon
 of interest, and the second being the equivalent vector for uncertain
-sightings. See e.g. \code{\link{BA26B2}}.
+sightings. See e.g. \code{\link{BA27B2}}.
 
 \strong{\code{umcb}}: \emph{multi-class binary uncertain sightings}. A \code{data.frame} of 0/1
 sighting states at all discrete (integer) time intervals between \code{init.time}

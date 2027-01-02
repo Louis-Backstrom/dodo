@@ -66,8 +66,8 @@ print.dodo_fit <- function(x, ...) {
     }
   }
 
-  # Explain terminal state summaries in BA26 models
-  if (!is.null(x$model) && x$model %in% paste0("BA26B", 1:4)) {
+  # Explain terminal state summaries in BA27 models
+  if (!is.null(x$model) && x$model %in% paste0("BA27B", 1:4)) {
     if (is.na(x$estimate) || is.na(x$cred.int[2])) {
       cat("--------------------------\n")
 
@@ -85,8 +85,8 @@ print.dodo_fit <- function(x, ...) {
 
 #' @export
 summary.dodo_fit <- function(object, ...) {
-  if (is.null(object$model) || !object$model %in% paste0("BA26B", 1:4)) {
-    stop("summary() is only available for BA26 models")
+  if (is.null(object$model) || !object$model %in% paste0("BA27B", 1:4)) {
+    stop("summary() is only available for BA27 models")
   }
 
   statistics <- summary(object$samples, ...)$statistics

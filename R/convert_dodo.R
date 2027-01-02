@@ -61,7 +61,7 @@
 #' the first being the vector of counts of certain sightings at all discrete
 #' (integer) time intervals between `init.time` and `test.time` for the taxon
 #' of interest, and the second being the equivalent vector for uncertain
-#' sightings. See e.g. \code{\link{BA26B2}}.
+#' sightings. See e.g. \code{\link{BA27B2}}.
 #'
 #' **`umcb`**: *multi-class binary uncertain sightings*. A `data.frame` of 0/1
 #' sighting states at all discrete (integer) time intervals between `init.time`

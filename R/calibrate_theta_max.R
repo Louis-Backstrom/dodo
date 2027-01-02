@@ -1,7 +1,7 @@
 #' @title Calibrate the Beta hyperprior on \eqn{\theta_{max}}
 #'
 #' @description
-#' Calibrates the Beta hyperprior on \eqn{\theta_{max}} for [BA26B1()] by
+#' Calibrates the Beta hyperprior on \eqn{\theta_{max}} for [BA27B1()] by
 #' simulation. Candidate hyperpriors are assessed in terms of statistical power
 #' under simulated extinction and Type I error under simulated persistence.
 #'
@@ -52,12 +52,12 @@
 #' @param n.threads number of parallel worker processes. When `n.threads = 1`,
 #' calculations are run sequentially and the `future` package is not required.
 #' Values greater than one use a `future::multisession` plan. Defaults to 1.
-#' @param n.chains number of MCMC chains fitted by [BA26B1()]. Defaults to 4.
+#' @param n.chains number of MCMC chains fitted by [BA27B1()]. Defaults to 4.
 #' @param n.iter number of iterations in each chain. Defaults to 110,000.
 #' @param n.burnin number of iterations to discard as burn-in. Defaults to
 #' 10,000.
 #' @param n.thin thinning rate. Defaults to 10.
-#' @param ... additional arguments passed to [BA26B1()]. Arguments controlling
+#' @param ... additional arguments passed to [BA27B1()]. Arguments controlling
 #' the records, priors, MCMC settings, or diagnostics should not be supplied
 #' through `...`.
 #'
@@ -117,7 +117,7 @@
 #' @note
 #' This function may require a large number of MCMC fits. For example, the
 #' default of two sighting rate bounds, nine candidate priors, and 1,000
-#' simulations per scenario requires 36,000 calls to [BA26B1()].
+#' simulations per scenario requires 36,000 calls to [BA27B1()].
 #'
 #' MCMC diagnostics are disabled during calibration because the purpose is to
 #' compare classification behaviour across a large number of simulated
@@ -127,7 +127,7 @@
 #' @references
 #' Backstrom, L. J. et al. (in prep).
 #'
-#' @seealso [BA26B1()]
+#' @seealso [BA27B1()]
 #'
 #' @examples
 #' \dontrun{
@@ -492,7 +492,7 @@ calibrate_theta_max <- function(
 
     fit <- tryCatch(
       withCallingHandlers(
-        BA26B1(
+        BA27B1(
           records = records, alpha = alpha, init.time = 1,
           test.time = test.time,
           priors = list(

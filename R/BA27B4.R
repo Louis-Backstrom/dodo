@@ -1,7 +1,7 @@
-#' @title Backstrom et al.'s (2026) "Uncertain Variable-effort" model
+#' @title Backstrom et al.'s (2027) "Uncertain Variable-effort" model
 #'
 #' @description
-#' Model 4 from Backstrom et al. 2026. Estimates a posterior probability that
+#' Model 4 from Backstrom et al. 2027. Estimates a posterior probability that
 #' the species is extant at the test time, and a point estimate and configurable
 #' \eqn{1 - \alpha} credible interval on the time of extinction.
 #'
@@ -101,12 +101,12 @@
 #'
 #' Backstrom, L. J. et al. (in prep).
 #'
-#' @seealso [BA26B1()], [BA26B2()], [BA26B3()]
+#' @seealso [BA27B1()], [BA27B2()], [BA27B3()]
 #'
 #' @examples
 #' \dontrun{
 #' # Run an example analysis using the Slender-billed Curlew data
-#' BA26B4(
+#' BA27B4(
 #'   curlew$udis,
 #'   effort = curlew_effort, init.time = 1817,
 #'   test.time = 2022, variable.selection = FALSE
@@ -115,7 +115,7 @@
 #'
 #' @export
 
-BA26B4 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
+BA27B4 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
                    init.time, test.time = init.time + nrow(records) - 1,
                    scale.effort = TRUE, variable.selection = TRUE,
                    priors = list(
@@ -840,5 +840,5 @@ BA26B4 <- function(records, effort, alpha = 0.05, ci.type = "one-sided",
     diagnostics = diagnostics
   )
 
-  return(dodo_fit(output, model = "BA26B4"))
+  return(dodo_fit(output, model = "BA27B4"))
 }
